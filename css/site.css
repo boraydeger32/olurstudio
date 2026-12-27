@@ -44,7 +44,7 @@
   --ls-nav: 0.06em;
 
   /* ölçü */
-  --header-h: 48px;
+  --header-h: 56px;
   --bar-h: 0px;
   --wrap: 1480px;
   --wrap-narrow: 920px;
@@ -64,7 +64,7 @@
 @media (max-width: 640px) {
   :root {
     --gutter: 14px;
-    --header-h: 46px;
+    --header-h: 50px;
   }
 }
 
@@ -902,23 +902,43 @@ h4 {
   right: 0;
 }
 
+/* ---------------------------------- logo -------------------------------- */
+
 .wordmark {
-  font-family: var(--serif);
-  font-size: 23px;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  color: var(--brown);
-  text-align: center;
-  white-space: nowrap;
+  --logo-h: 34px;
+  display: block;
+  line-height: 0;
+  position: relative;
 }
 
-.wordmark em {
-  font-style: normal;
-  letter-spacing: 0.22em;
-  font-size: 0.5em;
-  vertical-align: 0.2em;
-  margin-left: 0.45em;
-  text-transform: uppercase;
+.wordmark img {
+  height: var(--logo-h);
+  width: auto;
+  display: block;
+}
+
+/* açık varyant yalnızca şeffaf başlıkta görünür */
+.wordmark .logo-cream {
+  display: none;
+}
+
+.hero-header .header:not(.is-solid) .wordmark .logo-ink {
+  display: none;
+}
+
+.hero-header .header:not(.is-solid) .wordmark .logo-cream {
+  display: block;
+  filter: drop-shadow(0 1px 8px rgba(0, 0, 0, 0.45));
+}
+
+.drawer-panel .wordmark {
+  --logo-h: 26px;
+}
+
+@media (max-width: 640px) {
+  .wordmark {
+    --logo-h: 24px;
+  }
 }
 
 .header-actions {
@@ -1355,19 +1375,9 @@ h4 {
 }
 
 .footer-mark {
-  font-family: var(--serif);
-  font-size: clamp(42px, 6vw, 84px);
-  line-height: 0.95;
-  color: var(--brown-3);
-}
-
-.footer-mark em {
-  font-style: normal;
-  letter-spacing: 0.2em;
-  font-size: 0.4em;
-  vertical-align: 0.34em;
-  margin-left: 0.34em;
-  text-transform: uppercase;
+  height: clamp(44px, 4.4vw, 58px);
+  width: auto;
+  opacity: 0.95;
 }
 
 .footer-about {
@@ -1534,14 +1544,14 @@ h4 {
     grid-template-columns: 1fr 1fr;
     gap: 28px;
   }
-  .footer-mark {
+  .footer-brand {
     grid-column: 1 / -1;
   }
 }
 
 @media (max-width: 640px) {
   .footer-mark {
-    font-size: 46px;
+    height: 42px;
   }
   .footer-bottom {
     justify-content: center;
