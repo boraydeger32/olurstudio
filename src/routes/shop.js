@@ -51,6 +51,8 @@ export function registerShopRoutes(router) {
         title: '',
         description: ctx.settings.tagline,
         canonical: '/',
+        // İlk bölüm hero ise başlık şeffaf olarak görselin üzerine biner
+        heroHeader: sections[0]?.type === 'hero',
         body: homeView(ctx, { sections }),
         jsonLd: JSON.stringify({
           '@context': 'https://schema.org',

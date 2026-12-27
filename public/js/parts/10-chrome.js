@@ -153,19 +153,24 @@
     });
   }
 
-  /* --------------------------- başlık gizle/göster ------------------------ */
+  /* ------------------------------ başlık durumu --------------------------- */
 
-  let lastY = window.scrollY;
   const header = document.querySelector('.header');
   if (header) {
-    window.addEventListener(
-      'scroll',
-      () => {
-        const y = window.scrollY;
-        header.classList.toggle('is-stuck', y > 10);
-        lastY = y;
-      },
-      { passive: true }
-    );
+    const overlay = document.body.classList.contains('hero-header');
+    const heroEl = overlay ? document.querySelector('.hero') : null;
+
+    function syncHeader() {
+      const y = window.scrollY;
+      header.classList.toggle('is-stuck', y > 10);
+      if (!heroEl) return;
+      // Hero'nun alt kenarı başlığın altına girdiğinde zemin krem olur.
+      const bottom = heroEl.getBoundingClientRect().bottom;
+      header.classList.toggle('is-solid', bottom <= header.offsetHeight + 1);
+    }
+
+    syncHeader();
+    window.addEventListener('scroll', syncHeader, { passive: true });
+    window.addEventListener('resize', OS.debounce(syncHeader, 120));
   }
 })();

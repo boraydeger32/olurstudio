@@ -356,6 +356,7 @@ export function page({
   jsonLd = '',
   showNewsletter = true,
   bodyClass = '',
+  heroHeader = false,
 }) {
   const { settings, flash } = ctx;
   const fullTitle = title ? `${title} – ${settings.seo_title_suffix}` : `${settings.site_name}®`;
@@ -387,7 +388,7 @@ export function page({
 <link rel="stylesheet" href="/css/site.css?v=${esc(ctx.assetVersion)}">
 ${jsonLd ? `<script type="application/ld+json">${jsonLd}</script>` : ''}
 </head>
-<body class="${esc(bodyClass)}">
+<body class="${esc([bodyClass, heroHeader ? 'hero-header' : ''].filter(Boolean).join(' '))}">
 <a class="skip-link" href="#main">İçeriğe geç</a>
 ${toString(headerView(ctx))}
 ${flash ? `<div class="flash ${flash.type === 'error' ? 'error' : ''}" role="status">${esc(flash.message)}</div>` : ''}

@@ -13,6 +13,12 @@
   background: var(--sand);
 }
 
+/* Başlık şeffafken hero, başlığın altından başlar ve ekranı tam doldurur. */
+.hero-header .hero {
+  margin-top: calc(-1 * var(--header-h));
+  height: calc(100svh - var(--bar-h));
+}
+
 .hero-slide {
   position: absolute;
   inset: 0;
@@ -32,11 +38,20 @@
   object-position: center 28%;
 }
 
+/* Üstteki koyulaştırma, şeffaf başlıktaki açık renk yazıların her fotoğrafta
+   okunaklı kalmasını sağlar; alttaki ise hero metnini taşır. */
 .hero-slide::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0.45) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.58) 0%,
+    rgba(0, 0, 0, 0.34) 7%,
+    rgba(0, 0, 0, 0.12) 16%,
+    rgba(0, 0, 0, 0) 30%,
+    rgba(0, 0, 0, 0.45) 100%
+  );
 }
 
 .hero-overlay {
