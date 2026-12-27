@@ -30,7 +30,9 @@ function loginView(ctx, { error = '', email = '', firstRun = false, next = '' } 
   <form class="login-card" method="post" action="/admin/giris">
     <input type="hidden" name="_csrf" value="${esc(ctx.csrf)}">
     <input type="hidden" name="next" value="${esc(next)}">
-    <div class="brand">${esc(settings.logo_text)}<em>${esc(settings.logo_suffix)}</em></div>
+    <div class="brand">
+      <img src="${esc(settings.logo_image || '/img/brand/logo.png')}" alt="${esc(settings.site_name)}">
+    </div>
     <p class="sub">${firstRun ? 'İlk yönetici hesabını oluşturun' : 'Yönetim paneline giriş yapın'}</p>
     ${error ? `<div class="flash error">${esc(error)}</div>` : ''}
     <div class="form-grid">

@@ -413,6 +413,11 @@ export const DEFAULT_SETTINGS = {
   site_url: 'http://localhost:3000',
   logo_text: 'olur',
   logo_suffix: 'studio',
+  /* Logo görselleri — boşsa public/img/brand altındaki varsayılanlar kullanılır */
+  logo_image: '',
+  logo_image_light: '',
+  logo_lockup_light: '',
+  logo_footer: '',
   tagline:
     'Her gardırobun temelini oluşturan yüksek kaliteli, çok yönlü ve şık parçalar sunmak. Moda ile işlevsellik arasındaki boşluğu kapatıyor, müşterilerimizin kendi mükemmel görünümünü kolaylıkla, konforla ve güvenle kurmasını sağlıyoruz.',
 

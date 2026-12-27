@@ -36,9 +36,29 @@ export function settingsView(ctx, { settings }) {
             ${t('site_name', 'Site adı')} ${t('site_domain', 'Alan adı')}
             ${t('site_url', 'Tam adres (SEO için)', 'Örn: https://olurstudio.com')}
             ${t('seo_title_suffix', 'Başlık soneki')}
-            ${t('logo_text', 'Logo – ana kelime', 'Örn: olur')}
-            ${t('logo_suffix', 'Logo – küçük ek', 'Örn: studio')}
+            ${t('logo_text', 'Logo – ana kelime', 'Yalnızca metin yedeği için')}
+            ${t('logo_suffix', 'Logo – küçük ek', 'Yalnızca metin yedeği için')}
           </div>
+          <div class="form-grid cols-3" style="margin-top:14px">
+            ${t('logo_image', 'Logo (koyu zemin üzeri açık sayfalar için)', 'Boşsa /img/brand/logo.png')}
+            ${t('logo_image_light', 'Logo – açık/krem varyant', 'Boşsa /img/brand/logo-light.png')}
+            ${t('logo_footer', 'Alt bilgi logosu', 'Boşsa açık varyant kullanılır')}
+          </div>
+          <div class="form-grid cols-3" style="margin-top:10px;align-items:end">
+            <div style="background:var(--sand);padding:12px;border-radius:var(--radius-sm)">
+              <img src="${settings.logo_image || '/img/brand/logo.png'}" alt="" style="height:34px;width:auto" />
+            </div>
+            <div style="background:var(--brown);padding:12px;border-radius:var(--radius-sm)">
+              <img src="${settings.logo_image_light || '/img/brand/logo-light.png'}" alt="" style="height:34px;width:auto" />
+            </div>
+            <div style="background:var(--brown);padding:12px;border-radius:var(--radius-sm)">
+              <img src="${settings.logo_footer || settings.logo_image_light || '/img/brand/logo-light.png'}" alt="" style="height:58px;width:auto" />
+            </div>
+          </div>
+          <p class="hint" style="margin-top:8px">
+            Yeni logo yüklemek için <a href="/admin/medya">Medya</a> bölümünden dosyayı yükleyip adresini
+            buraya yapıştırın. Saydam zeminli PNG veya SVG önerilir.
+          </p>
           <div class="form-grid" style="margin-top:14px">${a('tagline', 'Marka açıklaması (SEO)')}</div>`
       )}
 

@@ -98,20 +98,9 @@ img {
   padding: 4px 8px 0;
 }
 
-.sidebar .brand span {
-  font-family: var(--serif);
-  font-size: 24px;
-  color: var(--cream);
-  line-height: 1;
-}
-
-.sidebar .brand em {
-  font-style: normal;
-  letter-spacing: 0.18em;
-  font-size: 0.5em;
-  vertical-align: 0.2em;
-  margin-left: 0.4em;
-  text-transform: uppercase;
+.sidebar .brand img {
+  height: 26px;
+  width: auto;
 }
 
 .sidebar .brand small {
@@ -695,20 +684,14 @@ body.wide .content {
 }
 
 .login-card .brand {
-  font-family: var(--serif);
-  font-size: 30px;
-  text-align: center;
-  color: var(--brown);
-  margin-bottom: 4px;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
 }
 
-.login-card .brand em {
-  font-style: normal;
-  letter-spacing: 0.18em;
-  font-size: 0.5em;
-  vertical-align: 0.2em;
-  margin-left: 0.4em;
-  text-transform: uppercase;
+.login-card .brand img {
+  height: 38px;
+  width: auto;
 }
 
 .login-card p.sub {

@@ -7,8 +7,17 @@ export { icons };
 /* küçük parçalar                                                      */
 /* ------------------------------------------------------------------ */
 
-export function wordmark(settings) {
-  return html`<span class="wordmark">${settings.logo_text}<em>${settings.logo_suffix}</em></span>`;
+/**
+ * Marka logosu. Koyu ve açık varyant birlikte basılır; hangisinin görüneceğine
+ * CSS karar verir (şeffaf başlıkta açık, krem zeminde koyu).
+ */
+export function wordmark(settings, { size = '' } = {}) {
+  const dark = settings.logo_image || '/img/brand/logo.png';
+  const light = settings.logo_image_light || '/img/brand/logo-light.png';
+  return html`<span class="wordmark ${size}">
+    <img class="logo-ink" src="${dark}" alt="${settings.site_name}" />
+    <img class="logo-cream" src="${light}" alt="" aria-hidden="true" />
+  </span>`;
 }
 
 export function stars(rating, count = null) {
@@ -235,8 +244,9 @@ function footerView(ctx) {
   return html`
     <footer class="footer">
       <div class="footer-inner">
-        <div>
-          <div class="footer-mark">${settings.logo_text}<em>${settings.logo_suffix}</em></div>
+        <div class="footer-brand">
+          <img class="footer-mark" src="${settings.logo_footer || settings.logo_image_light || '/img/brand/logo-light.png'}"
+            alt="${settings.site_name}" loading="lazy" />
           <p class="footer-about">${settings.tagline}</p>
           ${social.length
             ? html`<div class="social">
@@ -383,7 +393,8 @@ export function page({
 <meta property="og:image" content="${esc(image)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#3e2b27">
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-256.png" type="image/png" sizes="256x256">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preconnect" href="/">
 <link rel="stylesheet" href="/css/site.css?v=${esc(ctx.assetVersion)}">
 ${jsonLd ? `<script type="application/ld+json">${jsonLd}</script>` : ''}

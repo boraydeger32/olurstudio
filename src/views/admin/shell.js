@@ -49,7 +49,7 @@ export function adminPage({ ctx, title, body, active = 'dashboard', badges = {},
 <div class="admin">
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <span>${esc(settings.logo_text)}<em>${esc(settings.logo_suffix)}</em></span>
+      <img src="${esc(settings.logo_image_light || '/img/brand/logo-light.png')}" alt="${esc(settings.site_name)}">
       <small>YÖNETİM PANELİ</small>
     </div>
     <nav>${nav}</nav>

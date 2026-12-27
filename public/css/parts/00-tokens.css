@@ -43,7 +43,7 @@
   --ls-nav: 0.06em;
 
   /* ölçü */
-  --header-h: 48px;
+  --header-h: 56px;
   --bar-h: 0px;
   --wrap: 1480px;
   --wrap-narrow: 920px;
@@ -63,6 +63,6 @@
 @media (max-width: 640px) {
   :root {
     --gutter: 14px;
-    --header-h: 46px;
+    --header-h: 50px;
   }
 }
