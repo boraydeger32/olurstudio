@@ -1,0 +1,68 @@
+/* =========================================================
+   OLUR STUDIO — tasarım değişkenleri
+   Bu dosyanın sahibi: çekirdek. Diğer parçalar yalnızca okur.
+   ========================================================= */
+
+:root {
+  /* renk */
+  --brown: #3e2b27;
+  --brown-2: #54403a;
+  --brown-3: #6d564e;
+  --cream: #fffafa;
+  --sand: #f4f0ee;
+  --sand-2: #ebe5e2;
+  --muted: #8d8077;
+  --on-brown: #c0b0ac;
+  --line: #e7e0dd;
+  --line-strong: #d6cdc9;
+  --ink: #1b1512;
+  --ink-soft: #4a3f3a;
+  --white: #ffffff;
+
+  --ok: #2f6b3d;
+  --ok-bg: #e9f2ea;
+  --warn: #9a6a1b;
+  --warn-bg: #fdf3e3;
+  --bad: #a13226;
+  --bad-bg: #f8eceb;
+  --info: #2a4a74;
+  --info-bg: #e8eef6;
+
+  /* tipografi */
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif;
+  --serif: 'Didot', 'Bodoni MT', 'Times New Roman', Times, Georgia, serif;
+
+  --fs-2xs: 9px;
+  --fs-xs: 10px;
+  --fs-sm: 11px;
+  --fs-base: 12px;
+  --fs-md: 13px;
+  --fs-lg: 15px;
+
+  --ls-wide: 0.14em;
+  --ls-nav: 0.06em;
+
+  /* ölçü */
+  --header-h: 48px;
+  --bar-h: 0px;
+  --wrap: 1480px;
+  --wrap-narrow: 920px;
+  --gutter: 20px;
+
+  /* hareket */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --fast: 0.2s;
+  --slow: 0.45s;
+
+  /* gölge */
+  --shadow-sm: 0 1px 2px rgba(27, 21, 18, 0.06);
+  --shadow: 0 8px 30px rgba(27, 21, 18, 0.1);
+  --shadow-lg: 0 24px 60px rgba(27, 21, 18, 0.16);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: 14px;
+    --header-h: 46px;
+  }
+}

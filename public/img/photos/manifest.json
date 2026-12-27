@@ -1,0 +1,290 @@
+{
+  "credits": [
+    {
+      "file": "hero-1.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/a-pretty-woman-in-brown-coat-posing-9823824/",
+      "photographer": "Daniel Ursache",
+      "license": "Pexels License"
+    },
+    {
+      "file": "hero-2.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/fashion-portrait-of-woman-in-sand-environment-36624483/",
+      "photographer": "Alina Zhabynska",
+      "license": "Pexels License"
+    },
+    {
+      "file": "hero-3.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/stylish-woman-in-beige-trench-coat-outdoors-33343523/",
+      "photographer": "Ress Vialy Mass",
+      "license": "Pexels License"
+    },
+    {
+      "file": "collection-bodysuits.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/standing-woman-wearing-grey-bodysuit-14137819/",
+      "photographer": "Andrea Musto",
+      "license": "Pexels License"
+    },
+    {
+      "file": "collection-tops.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/close-up-shot-of-a-person-wearing-beige-long-sleeves-6694760/",
+      "photographer": "cottonbro studio",
+      "license": "Pexels License"
+    },
+    {
+      "file": "collection-tanks-tees.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/woman-in-black-tank-top-6809854/",
+      "photographer": "cottonbro studio",
+      "license": "Pexels License"
+    },
+    {
+      "file": "collection-knitwear.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/close-up-shot-of-knitted-sweaters-on-white-surface-5475173/",
+      "photographer": "Tijana Drndarski",
+      "license": "Pexels License"
+    },
+    {
+      "file": "editorial-1.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/elegant-fashion-portrait-of-woman-in-stylish-attire-29657592/",
+      "photographer": "Jonatan Galvis",
+      "license": "Pexels License"
+    },
+    {
+      "file": "editorial-2.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/fashionable-woman-posing-in-a-studio-19222080/",
+      "photographer": "Ogutomacedo",
+      "license": "Pexels License"
+    },
+    {
+      "file": "banner-1.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/female-models-standing-back-to-back-9904207/",
+      "photographer": "cottonbro studio",
+      "license": "Pexels License"
+    },
+    {
+      "file": "look-1.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/woman-in-a-beige-dress-sitting-on-the-floor-20620137/",
+      "photographer": "Adelina Gridina",
+      "license": "Pexels License"
+    },
+    {
+      "file": "look-2.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/stylish-woman-posing-in-rustic-hat-and-outfit-31645049/",
+      "photographer": "Abdulkadir Muhammad Sani",
+      "license": "Pexels License"
+    },
+    {
+      "file": "look-3.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/women-standing-near-brown-background-while-posing-at-the-camera-6592254/",
+      "photographer": "Olia Danilevich",
+      "license": "Pexels License"
+    },
+    {
+      "file": "look-4.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/brunette-in-coat-reading-newspaper-24838994/",
+      "photographer": "Oz Art",
+      "license": "Pexels License"
+    },
+    {
+      "file": "look-5.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/woman-posing-in-nude-jacket-11718661/",
+      "photographer": "Mikhail Konetski",
+      "license": "Pexels License"
+    },
+    {
+      "file": "look-6.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/a-woman-in-a-khaki-outfit-sitting-on-the-floor-8070398/",
+      "photographer": "Julia Malushko",
+      "license": "Pexels License"
+    },
+    {
+      "file": "ig-1.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/a-woman-in-beige-coat-6727407/",
+      "photographer": "cottonbro studio",
+      "license": "Pexels License"
+    },
+    {
+      "file": "ig-2.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/woman-posing-on-chair-in-black-and-white-13436548/",
+      "photographer": "Mikhail Konetski",
+      "license": "Pexels License"
+    },
+    {
+      "file": "ig-3.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/blonde-woman-posing-in-black-outfit-18516741/",
+      "photographer": "Konrads Photo",
+      "license": "Pexels License"
+    },
+    {
+      "file": "ig-4.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/woman-sitting-in-a-chair-20488094/",
+      "photographer": "Michael Koneckiy",
+      "license": "Pexels License"
+    },
+    {
+      "file": "ig-5.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/woman-in-white-dress-15823689/",
+      "photographer": "Oluwakoreimage",
+      "license": "Pexels License"
+    },
+    {
+      "file": "ig-6.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/elegant-portrait-of-fashionable-woman-with-stylish-earrings-34484103/",
+      "photographer": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "file": "p-01.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/woman-in-gray-bodysuit-dancing-14137821/",
+      "photographer": "Andrea Musto",
+      "license": "Pexels License"
+    },
+    {
+      "file": "p-02.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/woman-in-gray-bodysuit-14137832/",
+      "photographer": "Andrea Musto",
+      "license": "Pexels License"
+    },
+    {
+      "file": "p-03.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/woman-in-gray-bodysuit-posing-14137833/",
+      "photographer": "Andrea Musto",
+      "license": "Pexels License"
+    },
+    {
+      "file": "p-04.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/young-woman-in-a-bodysuit-posing-in-studio-14451079/",
+      "photographer": "Andrea Musto",
+      "license": "Pexels License"
+    },
+    {
+      "file": "p-05.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/young-woman-in-a-bodysuit-posing-in-studio-14451078/",
+      "photographer": "Andrea Musto",
+      "license": "Pexels License"
+    },
+    {
+      "file": "p-06.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/woman-in-bodysuit-posing-in-studio-14463786/",
+      "photographer": "Andrea Musto",
+      "license": "Pexels License"
+    },
+    {
+      "file": "p-07.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/beautiful-woman-posing-in-studio-14137820/",
+      "photographer": "Andrea Musto",
+      "license": "Pexels License"
+    },
+    {
+      "file": "p-08.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/smiling-slim-female-model-resting-on-floor-in-light-studio-7479880/",
+      "photographer": "Angela Roma",
+      "license": "Pexels License"
+    },
+    {
+      "file": "p-09.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/lady-in-jacket-and-bodysuit-on-white-background-in-studio-6856000/",
+      "photographer": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "file": "p-10.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/woman-in-black-bodysuit-sitting-on-a-chair-8181228/",
+      "photographer": "Heitor Verdi Fotos",
+      "license": "Pexels License"
+    },
+    {
+      "file": "p-11.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/top-view-of-a-woman-in-a-nude-bodysuit-9167195/",
+      "photographer": "Darina Belonogova",
+      "license": "Pexels License"
+    },
+    {
+      "file": "p-12.jpg",
+      "source": "Pexels",
+      "page": "https://www.pexels.com/photo/woman-holding-her-black-bodysuit-10837482/",
+      "photographer": "Ilyasick Photo",
+      "license": "Pexels License"
+    }
+  ],
+  "hero": [
+    "/img/photos/hero-1.jpg",
+    "/img/photos/hero-2.jpg",
+    "/img/photos/hero-3.jpg"
+  ],
+  "collections": {
+    "bodysuits": "/img/photos/collection-bodysuits.jpg",
+    "tops": "/img/photos/collection-tops.jpg",
+    "tanks-tees": "/img/photos/collection-tanks-tees.jpg",
+    "knitwear": "/img/photos/collection-knitwear.jpg"
+  },
+  "editorial": [
+    "/img/photos/editorial-1.jpg",
+    "/img/photos/editorial-2.jpg"
+  ],
+  "banner": [
+    "/img/photos/banner-1.jpg"
+  ],
+  "lookbook": [
+    "/img/photos/look-1.jpg",
+    "/img/photos/look-2.jpg",
+    "/img/photos/look-3.jpg",
+    "/img/photos/look-4.jpg",
+    "/img/photos/look-5.jpg",
+    "/img/photos/look-6.jpg"
+  ],
+  "instagram": [
+    "/img/photos/ig-1.jpg",
+    "/img/photos/ig-2.jpg",
+    "/img/photos/ig-3.jpg",
+    "/img/photos/ig-4.jpg",
+    "/img/photos/ig-5.jpg",
+    "/img/photos/ig-6.jpg"
+  ],
+  "products": [
+    "/img/photos/p-01.jpg",
+    "/img/photos/p-02.jpg",
+    "/img/photos/p-03.jpg",
+    "/img/photos/p-04.jpg",
+    "/img/photos/p-05.jpg",
+    "/img/photos/p-06.jpg",
+    "/img/photos/p-07.jpg",
+    "/img/photos/p-08.jpg",
+    "/img/photos/p-09.jpg",
+    "/img/photos/p-10.jpg",
+    "/img/photos/p-11.jpg",
+    "/img/photos/p-12.jpg"
+  ]
+}

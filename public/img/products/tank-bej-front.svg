@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f7f4f2"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.18"/>
+      <stop offset="0.35" stop-color="#fff" stop-opacity="0.12"/>
+      <stop offset="0.72" stop-color="#000" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.22"/>
+    </linearGradient>
+    <radialGradient id="floor" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#cfc6c0" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#cfc6c0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <ellipse cx="300" cy="690" rx="150" ry="26" fill="url(#floor)"/>
+  <g>
+    <rect x="186" y="134" width="58" height="90" rx="13" fill="#d9cdbd" stroke="#d9d2cb" stroke-width="1"/>
+    <rect x="356" y="134" width="58" height="90" rx="13" fill="#d9cdbd" stroke="#d9d2cb" stroke-width="1"/>
+    <path d="M190,220 C168,258 160,308 166,354 C171,402 178,446 186,556 C192,588 408,588 414,556 C422,446 429,402 434,354 C440,308 432,258 410,220 Z" fill="#d9cdbd" stroke="#d9d2cb" stroke-width="1"/>
+    <path d="M190,220 C168,258 160,308 166,354 C171,402 178,446 186,556 C192,588 408,588 414,556 C422,446 429,402 434,354 C440,308 432,258 410,220 Z" fill="url(#shade)"/>
+  </g>
+</svg>

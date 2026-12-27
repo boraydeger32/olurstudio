@@ -1,0 +1,780 @@
+import { html, raw, toString, price, formatDate } from '../lib/html.js';
+import { ORDER_STATUSES } from '../models.js';
+
+/* ------------------------------- iskelet -------------------------------- */
+
+const NAV = [
+  ['/admin', 'Genel Bakış'],
+  ['/admin/siparisler', 'Siparişler'],
+  ['/admin/urunler', 'Ürünler'],
+  ['/admin/koleksiyonlar', 'Koleksiyonlar'],
+  ['/admin/musteriler', 'Müşteriler'],
+  ['/admin/aboneler', 'Bülten'],
+  ['/admin/sayfalar', 'Sayfalar'],
+  ['/admin/ayarlar', 'Ayarlar'],
+];
+
+export function adminPage({ ctx, title, body, active = '/admin', counts = {} }) {
+  const { settings, admin, flash } = ctx;
+  return raw(`<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${toString(html`${title} · ${settings.site_name} Yönetim`)}</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<div class="admin">
+  <aside class="sidebar">
+    <div class="brand">${toString(html`${settings.logo_text}`)}<em>${toString(html`${settings.logo_suffix}`)}</em>
+      <small>YÖNETİM PANELİ</small></div>
+    <nav>
+      ${NAV.map(([href, label]) => {
+        const badge = counts[href] ? `<span class="pill">${counts[href]}</span>` : '';
+        const current = href === active ? ' aria-current="page"' : '';
+        return `<a href="${href}"${current}><span>${label}</span>${badge}</a>`;
+      }).join('')}
+    </nav>
+    <div class="foot">
+      <span>${toString(html`${admin?.name || admin?.email || ''}`)}</span>
+      <a href="/" target="_blank" rel="noopener">Mağazayı görüntüle ↗</a>
+      <form method="post" action="/admin/cikis">
+        <input type="hidden" name="_csrf" value="${toString(html`${ctx.csrf}`)}">
+        <button type="submit">Çıkış yap</button>
+      </form>
+    </div>
+  </aside>
+  <main class="content">
+    ${flash ? `<div class="flash ${flash.type === 'error' ? 'error' : ''}">${toString(html`${flash.message}`)}</div>` : ''}
+    ${toString(body)}
+  </main>
+</div>
+<script src="/js/admin.js" defer></script>
+</body>
+</html>`);
+}
+
+export function adminLoginView(ctx, { error = '', email = '', firstRun = false } = {}) {
+  const { settings } = ctx;
+  return raw(`<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yönetim Girişi · ${toString(html`${settings.site_name}`)}</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<div class="login-wrap">
+  <form class="login-card" method="post" action="/admin/giris">
+    <input type="hidden" name="_csrf" value="${toString(html`${ctx.csrf}`)}">
+    <div class="brand">${toString(html`${settings.logo_text}`)}<em>${toString(html`${settings.logo_suffix}`)}</em></div>
+    <p class="sub">${firstRun ? 'İlk yönetici hesabını oluşturun' : 'Yönetim paneline giriş yapın'}</p>
+    ${error ? `<div class="flash error">${toString(html`${error}`)}</div>` : ''}
+    <div class="form-grid">
+      ${firstRun ? `<label class="field"><span>Ad Soyad</span><input type="text" name="name" required></label>` : ''}
+      <label class="field"><span>E-posta</span>
+        <input type="email" name="email" required value="${toString(html`${email}`)}" autocomplete="username"></label>
+      <label class="field"><span>Parola</span>
+        <input type="password" name="password" required autocomplete="${firstRun ? 'new-password' : 'current-password'}"></label>
+      ${firstRun ? `<label class="field"><span>Parola (tekrar)</span><input type="password" name="password2" required></label>` : ''}
+      <button class="btn" type="submit">${firstRun ? 'Hesabı oluştur' : 'Giriş yap'}</button>
+    </div>
+  </form>
+</div>
+</body>
+</html>`);
+}
+
+/* ------------------------------ genel bakış ------------------------------ */
+
+export function dashboardView(ctx, { stats, recentOrders, lowStock }) {
+  const { settings } = ctx;
+  return html`
+    <div class="page-title">
+      <div>
+        <h1>Genel Bakış</h1>
+        <div class="sub">${settings.site_domain} mağaza özeti</div>
+      </div>
+      <div class="actions">
+        <a class="btn ghost" href="/admin/urunler/yeni">+ Yeni ürün</a>
+        <a class="btn" href="/admin/siparisler">Siparişleri gör</a>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="label">Toplam Ciro</div>
+        <div class="value">${price(stats.revenue, settings.currency_suffix)}</div>
+        <div class="delta">İptal/iade hariç</div>
+      </div>
+      <div class="stat">
+        <div class="label">Sipariş</div>
+        <div class="value">${stats.orders}</div>
+        <div class="delta">${stats.pendingOrders} bekleyen</div>
+      </div>
+      <div class="stat">
+        <div class="label">Ürün</div>
+        <div class="value">${stats.products}</div>
+        <div class="delta">${stats.activeProducts} yayında</div>
+      </div>
+      <div class="stat">
+        <div class="label">Müşteri</div>
+        <div class="value">${stats.customers}</div>
+        <div class="delta">${stats.subscribers} bülten abonesi</div>
+      </div>
+    </div>
+
+    <div class="layout-2">
+      <div class="card">
+        <h2>Son Siparişler</h2>
+        ${recentOrders.length
+          ? html`<div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>No</th><th>Müşteri</th><th>Tarih</th><th>Durum</th><th class="right">Tutar</th></tr></thead>
+                <tbody>
+                  ${recentOrders.map(
+                    (o) => html`<tr>
+                      <td><a href="/admin/siparisler/${o.id}"><strong>${o.number}</strong></a></td>
+                      <td>${o.name}<div class="muted">${o.email}</div></td>
+                      <td class="nowrap muted">${formatDate(o.created_at)}</td>
+                      <td><span class="badge ${o.status}">${ORDER_STATUSES[o.status] || o.status}</span></td>
+                      <td class="right nowrap">${price(o.total, settings.currency_suffix)}</td>
+                    </tr>`
+                  )}
+                </tbody>
+              </table>
+            </div>`
+          : html`<div class="empty-state">Henüz sipariş yok.</div>`}
+      </div>
+
+      <div class="card">
+        <h2>Stok Uyarısı</h2>
+        ${lowStock.length
+          ? html`<table class="table">
+              <tbody>
+                ${lowStock.map(
+                  (v) => html`<tr>
+                    <td><a href="/admin/urunler/${v.product_id}">${v.title}</a>
+                      <div class="muted">${v.color ? `${v.color} · ` : ''}Beden ${v.size}</div></td>
+                    <td class="right"><span class="badge ${v.stock === 0 ? 'off' : 'pending'}">${v.stock} adet</span></td>
+                  </tr>`
+                )}
+              </tbody>
+            </table>`
+          : html`<div class="empty-state">Stoklar iyi durumda.</div>`}
+      </div>
+    </div>
+  `;
+}
+
+/* -------------------------------- ürünler -------------------------------- */
+
+export function productListView(ctx, { products, search, collections, collectionId }) {
+  const { settings } = ctx;
+  return html`
+    <div class="page-title">
+      <div><h1>Ürünler</h1><div class="sub">${products.length} kayıt</div></div>
+      <a class="btn" href="/admin/urunler/yeni">+ Yeni ürün</a>
+    </div>
+
+    <form class="toolbar" method="get">
+      <input type="search" name="q" value="${search}" placeholder="Ürün ara…" />
+      <select name="collection">
+        <option value="">Tüm koleksiyonlar</option>
+        ${collections.map(
+          (c) => html`<option value="${c.id}" ${Number(collectionId) === c.id ? 'selected' : ''}>${c.title}</option>`
+        )}
+      </select>
+      <button class="btn ghost sm" type="submit">Filtrele</button>
+      ${search || collectionId ? html`<a class="btn ghost sm" href="/admin/urunler">Temizle</a>` : ''}
+    </form>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th></th><th>Ürün</th><th>Koleksiyon</th><th>Fiyat</th><th>Stok</th><th>Durum</th><th></th></tr>
+        </thead>
+        <tbody>
+          ${products.length
+            ? products.map(
+                (p) => html`<tr>
+                  <td><img class="thumb" src="${p.image || '/img/placeholder.svg'}" alt="" /></td>
+                  <td>
+                    <a href="/admin/urunler/${p.id}"><strong>${p.title}</strong></a>
+                    <div class="muted">${p.color || '—'} · /${p.slug}</div>
+                  </td>
+                  <td class="muted">${p.collection_title || '—'}</td>
+                  <td class="nowrap">${price(p.price, settings.currency_suffix)}</td>
+                  <td><span class="badge ${p.total_stock > 0 ? 'on' : 'off'}">${p.total_stock}</span></td>
+                  <td><span class="badge ${p.is_active ? 'on' : 'off'}">${p.is_active ? 'Yayında' : 'Taslak'}</span></td>
+                  <td class="right nowrap">
+                    <a class="btn ghost sm" href="/products/${p.slug}" target="_blank" rel="noopener">Gör</a>
+                    <a class="btn ghost sm" href="/admin/urunler/${p.id}">Düzenle</a>
+                  </td>
+                </tr>`
+              )
+            : html`<tr><td colspan="7"><div class="empty-state">Ürün bulunamadı.</div></td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+export function productFormView(ctx, { product = null, collections, images = [], variants = [] }) {
+  const isNew = !product;
+  const v = (key, fallback = '') => (product ? product[key] ?? fallback : fallback);
+  return html`
+    <div class="page-title">
+      <div>
+        <h1>${isNew ? 'Yeni Ürün' : v('title')}</h1>
+        <div class="sub">${isNew ? 'Mağazaya yeni bir ürün ekleyin' : `/products/${v('slug')}`}</div>
+      </div>
+      <div class="actions">
+        ${!isNew ? html`<a class="btn ghost" href="/products/${v('slug')}" target="_blank" rel="noopener">Önizle ↗</a>` : ''}
+        <a class="btn ghost" href="/admin/urunler">Listeye dön</a>
+      </div>
+    </div>
+
+    <form method="post" action="${isNew ? '/admin/urunler/yeni' : `/admin/urunler/${product.id}`}" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="${ctx.csrf}" />
+      <div class="layout-2">
+        <div>
+          <div class="card">
+            <h2>Temel Bilgiler</h2>
+            <div class="form-grid">
+              <label class="field"><span>Ürün adı *</span>
+                <input type="text" name="title" required value="${v('title')}" /></label>
+              <div class="form-grid cols-2">
+                <label class="field"><span>URL (slug)</span>
+                  <input type="text" name="slug" value="${v('slug')}" placeholder="otomatik oluşturulur" />
+                  <span class="hint">Boş bırakılırsa üründen türetilir.</span></label>
+                <label class="field"><span>Renk</span>
+                  <input type="text" name="color" value="${v('color')}" placeholder="Siyah / Kahve / Beyaz" /></label>
+              </div>
+              <label class="field"><span>Açıklama</span>
+                <textarea name="description">${v('description')}</textarea></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Fiyat</h2>
+            <div class="form-grid cols-2">
+              <label class="field"><span>Satış fiyatı (TL) *</span>
+                <input type="number" name="price" step="0.01" min="0" required value="${v('price', 0)}" /></label>
+              <label class="field"><span>Eski fiyat (TL)</span>
+                <input type="number" name="compare_price" step="0.01" min="0" value="${v('compare_price', 0)}" />
+                <span class="hint">0 ise gösterilmez.</span></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Bedenler ve Stok</h2>
+            <div class="variant-row variant-head">
+              <span>Beden</span><span>Stok</span><span>Stok kodu</span><span>Sıra</span><span></span>
+            </div>
+            <div id="variants">
+              ${variants.map((variant, i) => variantRow(variant, i))}
+            </div>
+            <button class="btn ghost sm" type="button" id="add-variant">+ Beden ekle</button>
+          </div>
+
+          <div class="card">
+            <h2>Görseller</h2>
+            ${images.length
+              ? html`<div class="img-list">
+                  ${images.map(
+                    (img) => html`
+                      <div class="img-item">
+                        <img src="${img.url}" alt="" />
+                        <div class="bar">
+                          <input type="number" name="image_pos_${img.id}" value="${img.position}" title="Sıra" />
+                          <label class="del"><input type="checkbox" name="image_delete" value="${img.id}" /> Sil</label>
+                        </div>
+                      </div>
+                    `
+                  )}
+                </div>`
+              : html`<p class="muted" style="margin-top:0">Henüz görsel yok.</p>`}
+            <div class="form-grid" style="margin-top:14px">
+              <label class="field"><span>Görsel yükle (birden fazla seçebilirsiniz)</span>
+                <input type="file" name="images" accept="image/*" multiple /></label>
+              <label class="field"><span>veya görsel adresleri (her satıra bir URL)</span>
+                <textarea name="image_urls" placeholder="https://..."></textarea></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Ürün Detay Sekmeleri</h2>
+            <div class="form-grid">
+              <label class="field"><span>Kumaş ve bakım</span><textarea name="fabric">${v('fabric')}</textarea>
+                <span class="hint">Boşsa ayarlardaki genel metin kullanılır.</span></label>
+              <label class="field"><span>Ölçü tablosu</span><textarea name="size_table">${v('size_table')}</textarea></label>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2>Yayın</h2>
+            <div class="form-grid">
+              <label class="check"><input type="checkbox" name="is_active" value="1" ${isNew || v('is_active') ? 'checked' : ''} /> Mağazada yayında</label>
+              <label class="check"><input type="checkbox" name="is_new" value="1" ${v('is_new') ? 'checked' : ''} /> "Yeni Gelenler" rozetinde göster</label>
+              <label class="field"><span>Sıra</span><input type="number" name="position" value="${v('position', 0)}" /></label>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Koleksiyon</h2>
+            <label class="field">
+              <select name="collection_id">
+                <option value="">— Seçilmedi —</option>
+                ${collections.map(
+                  (c) => html`<option value="${c.id}" ${v('collection_id') === c.id ? 'selected' : ''}>${c.title}</option>`
+                )}
+              </select>
+            </label>
+          </div>
+          ${!isNew
+            ? html`<div class="card">
+                <h2>Tehlikeli Bölge</h2>
+                <p class="muted" style="font-size:12px;margin-top:0">Ürün ve tüm görselleri kalıcı olarak silinir.</p>
+              </div>`
+            : ''}
+        </div>
+      </div>
+
+      <div class="sticky-actions">
+        ${!isNew
+          ? html`<button class="btn danger" type="submit" formaction="/admin/urunler/${product.id}/sil"
+              onclick="return confirm('Bu ürün silinsin mi?')">Sil</button>`
+          : ''}
+        <button class="btn" type="submit">Kaydet</button>
+      </div>
+    </form>
+
+    <template id="variant-template">${variantRow({ id: '', size: '', stock: 0, sku: '', position: 0 }, '__i__')}</template>
+  `;
+}
+
+function variantRow(variant, index) {
+  return html`
+    <div class="variant-row" data-variant>
+      <input type="hidden" name="variant_id_${index}" value="${variant.id ?? ''}" />
+      <input type="text" name="variant_size_${index}" value="${variant.size ?? ''}" placeholder="XS / S / M / L" />
+      <input type="number" name="variant_stock_${index}" value="${variant.stock ?? 0}" min="0" />
+      <input type="text" name="variant_sku_${index}" value="${variant.sku ?? ''}" placeholder="Stok kodu" />
+      <input type="number" name="variant_position_${index}" value="${variant.position ?? 0}" />
+      <button class="icon-del" type="button" data-remove title="Satırı kaldır">×</button>
+    </div>
+  `;
+}
+
+/* ----------------------------- koleksiyonlar ----------------------------- */
+
+export function collectionListView(ctx, { collections }) {
+  return html`
+    <div class="page-title">
+      <div><h1>Koleksiyonlar</h1><div class="sub">${collections.length} kayıt</div></div>
+      <a class="btn" href="/admin/koleksiyonlar/yeni">+ Yeni koleksiyon</a>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th></th><th>Başlık</th><th>Ürün</th><th>Ana sayfa</th><th>Durum</th><th></th></tr></thead>
+        <tbody>
+          ${collections.length
+            ? collections.map(
+                (c) => html`<tr>
+                  <td><img class="thumb" src="${c.image || '/img/placeholder.svg'}" alt="" /></td>
+                  <td><a href="/admin/koleksiyonlar/${c.id}"><strong>${c.title}</strong></a>
+                    <div class="muted">/collections/${c.slug}</div></td>
+                  <td>${c.product_count}</td>
+                  <td><span class="badge ${c.featured ? 'on' : ''}">${c.featured ? 'Gösteriliyor' : 'Hayır'}</span></td>
+                  <td><span class="badge ${c.is_active ? 'on' : 'off'}">${c.is_active ? 'Yayında' : 'Gizli'}</span></td>
+                  <td class="right"><a class="btn ghost sm" href="/admin/koleksiyonlar/${c.id}">Düzenle</a></td>
+                </tr>`
+              )
+            : html`<tr><td colspan="6"><div class="empty-state">Koleksiyon yok.</div></td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+export function collectionFormView(ctx, { collection = null }) {
+  const isNew = !collection;
+  const v = (key, fallback = '') => (collection ? collection[key] ?? fallback : fallback);
+  return html`
+    <div class="page-title">
+      <div><h1>${isNew ? 'Yeni Koleksiyon' : v('title')}</h1></div>
+      <a class="btn ghost" href="/admin/koleksiyonlar">Listeye dön</a>
+    </div>
+    <form method="post" action="${isNew ? '/admin/koleksiyonlar/yeni' : `/admin/koleksiyonlar/${collection.id}`}"
+      enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="${ctx.csrf}" />
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-grid cols-2">
+            <label class="field"><span>Başlık *</span><input type="text" name="title" required value="${v('title')}" /></label>
+            <label class="field"><span>URL (slug)</span><input type="text" name="slug" value="${v('slug')}" /></label>
+          </div>
+          <label class="field"><span>Açıklama</span><textarea name="description">${v('description')}</textarea></label>
+          <div class="form-grid cols-2">
+            <label class="field"><span>Kapak görseli yükle</span><input type="file" name="image" accept="image/*" /></label>
+            <label class="field"><span>veya görsel adresi</span><input type="text" name="image_url" value="${v('image')}" /></label>
+          </div>
+          ${v('image') ? html`<img src="${v('image')}" alt="" style="max-width:220px;border-radius:8px" />` : ''}
+          <div class="form-grid cols-3">
+            <label class="field"><span>Sıra</span><input type="number" name="position" value="${v('position', 0)}" /></label>
+            <label class="check"><input type="checkbox" name="featured" value="1" ${isNew || v('featured') ? 'checked' : ''} /> Ana sayfada göster</label>
+            <label class="check"><input type="checkbox" name="is_active" value="1" ${isNew || v('is_active') ? 'checked' : ''} /> Yayında</label>
+          </div>
+        </div>
+      </div>
+      <div class="sticky-actions">
+        ${!isNew
+          ? html`<button class="btn danger" type="submit" formaction="/admin/koleksiyonlar/${collection.id}/sil"
+              onclick="return confirm('Koleksiyon silinsin mi? Ürünler silinmez.')">Sil</button>`
+          : ''}
+        <button class="btn" type="submit">Kaydet</button>
+      </div>
+    </form>
+  `;
+}
+
+/* ------------------------------- siparişler ------------------------------ */
+
+export function orderListView(ctx, { orders, status, search }) {
+  const { settings } = ctx;
+  return html`
+    <div class="page-title">
+      <div><h1>Siparişler</h1><div class="sub">${orders.length} kayıt</div></div>
+    </div>
+    <form class="toolbar" method="get">
+      <input type="search" name="q" value="${search}" placeholder="No, ad veya e-posta…" />
+      <select name="status">
+        <option value="">Tüm durumlar</option>
+        ${Object.entries(ORDER_STATUSES).map(
+          ([key, label]) => html`<option value="${key}" ${status === key ? 'selected' : ''}>${label}</option>`
+        )}
+      </select>
+      <button class="btn ghost sm" type="submit">Filtrele</button>
+      ${status || search ? html`<a class="btn ghost sm" href="/admin/siparisler">Temizle</a>` : ''}
+    </form>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>No</th><th>Müşteri</th><th>Tarih</th><th>Ödeme</th><th>Durum</th><th class="right">Tutar</th><th></th></tr></thead>
+        <tbody>
+          ${orders.length
+            ? orders.map(
+                (o) => html`<tr>
+                  <td><a href="/admin/siparisler/${o.id}"><strong>${o.number}</strong></a></td>
+                  <td>${o.name}<div class="muted">${o.email}</div></td>
+                  <td class="nowrap muted">${formatDate(o.created_at)}</td>
+                  <td class="muted">${o.payment_method === 'kapida' ? 'Kapıda' : 'Havale'}</td>
+                  <td><span class="badge ${o.status}">${ORDER_STATUSES[o.status] || o.status}</span></td>
+                  <td class="right nowrap">${price(o.total, settings.currency_suffix)}</td>
+                  <td class="right"><a class="btn ghost sm" href="/admin/siparisler/${o.id}">Aç</a></td>
+                </tr>`
+              )
+            : html`<tr><td colspan="7"><div class="empty-state">Sipariş bulunamadı.</div></td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+export function orderDetailView(ctx, { order }) {
+  const { settings } = ctx;
+  return html`
+    <div class="page-title">
+      <div><h1>${order.number}</h1><div class="sub">${formatDate(order.created_at)}</div></div>
+      <a class="btn ghost" href="/admin/siparisler">Listeye dön</a>
+    </div>
+    <div class="layout-2">
+      <div>
+        <div class="card">
+          <h2>Ürünler</h2>
+          <table class="table">
+            <tbody>
+              ${order.items.map(
+                (item) => html`<tr>
+                  <td style="width:60px"><img class="thumb" src="${item.image || '/img/placeholder.svg'}" alt="" /></td>
+                  <td>${item.title}<div class="muted">Beden ${item.size}</div></td>
+                  <td class="nowrap">${item.qty} × ${price(item.price, settings.currency_suffix)}</td>
+                  <td class="right nowrap">${price(item.price * item.qty, settings.currency_suffix)}</td>
+                </tr>`
+              )}
+            </tbody>
+          </table>
+          <div style="margin-top:14px;display:grid;gap:6px;max-width:320px;margin-left:auto;font-size:13px">
+            <div style="display:flex;justify-content:space-between"><span class="muted">Ara toplam</span>
+              <span>${price(order.subtotal, settings.currency_suffix)}</span></div>
+            <div style="display:flex;justify-content:space-between"><span class="muted">Kargo</span>
+              <span>${price(order.shipping, settings.currency_suffix)}</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:16px;border-top:1px solid var(--line);padding-top:8px">
+              <span>Toplam</span><strong>${price(order.total, settings.currency_suffix)}</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Teslimat Bilgileri</h2>
+          <div style="font-size:13px;line-height:1.9">
+            <strong>${order.name}</strong><br />
+            ${order.email} · ${order.phone}<br />
+            ${order.address}<br />
+            ${order.district} / ${order.city} ${order.zip}
+            ${order.note ? html`<div style="margin-top:10px" class="muted">Not: ${order.note}</div>` : ''}
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Durum</h2>
+          <form method="post" action="/admin/siparisler/${order.id}" class="form-grid">
+            <input type="hidden" name="_csrf" value="${ctx.csrf}" />
+            <label class="field"><span>Sipariş durumu</span>
+              <select name="status">
+                ${Object.entries(ORDER_STATUSES).map(
+                  ([key, label]) => html`<option value="${key}" ${order.status === key ? 'selected' : ''}>${label}</option>`
+                )}
+              </select></label>
+            <label class="field"><span>Kargo takip no</span>
+              <input type="text" name="tracking_no" value="${order.tracking_no}" /></label>
+            <button class="btn" type="submit">Güncelle</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Ödeme</h2>
+          <p style="margin:0;font-size:13px">${order.payment_method === 'kapida' ? 'Kapıda ödeme' : 'Havale / EFT'}</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* -------------------------------- müşteri -------------------------------- */
+
+export function customerListView(ctx, { customers }) {
+  const { settings } = ctx;
+  return html`
+    <div class="page-title"><div><h1>Müşteriler</h1><div class="sub">${customers.length} kayıt</div></div></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Ad</th><th>E-posta</th><th>Telefon</th><th>Sipariş</th><th class="right">Toplam harcama</th><th>Kayıt</th></tr></thead>
+        <tbody>
+          ${customers.length
+            ? customers.map(
+                (c) => html`<tr>
+                  <td><strong>${c.name}</strong></td>
+                  <td>${c.email}</td>
+                  <td class="muted">${c.phone || '—'}</td>
+                  <td>${c.order_count}</td>
+                  <td class="right nowrap">${price(c.spent, settings.currency_suffix)}</td>
+                  <td class="muted nowrap">${formatDate(c.created_at)}</td>
+                </tr>`
+              )
+            : html`<tr><td colspan="6"><div class="empty-state">Müşteri yok.</div></td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+export function subscriberListView(ctx, { subscribers }) {
+  return html`
+    <div class="page-title">
+      <div><h1>Bülten Aboneleri</h1><div class="sub">${subscribers.length} kayıt</div></div>
+      <a class="btn ghost" href="/admin/aboneler.csv">CSV indir</a>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>E-posta</th><th>Tarih</th><th></th></tr></thead>
+        <tbody>
+          ${subscribers.length
+            ? subscribers.map(
+                (s) => html`<tr>
+                  <td>${s.email}</td>
+                  <td class="muted">${formatDate(s.created_at)}</td>
+                  <td class="right">
+                    <form method="post" action="/admin/aboneler/${s.id}/sil">
+                      <input type="hidden" name="_csrf" value="${ctx.csrf}" />
+                      <button class="btn danger sm" type="submit">Sil</button>
+                    </form>
+                  </td>
+                </tr>`
+              )
+            : html`<tr><td colspan="3"><div class="empty-state">Abone yok.</div></td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* -------------------------------- sayfalar ------------------------------- */
+
+export function pageListView(ctx, { pages }) {
+  return html`
+    <div class="page-title">
+      <div><h1>Sayfalar</h1><div class="sub">${pages.length} kayıt</div></div>
+      <a class="btn" href="/admin/sayfalar/yeni">+ Yeni sayfa</a>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Başlık</th><th>Adres</th><th>Alt menü</th><th></th></tr></thead>
+        <tbody>
+          ${pages.map(
+            (p) => html`<tr>
+              <td><a href="/admin/sayfalar/${p.id}"><strong>${p.title}</strong></a></td>
+              <td class="muted">/pages/${p.slug}</td>
+              <td><span class="badge ${p.in_footer ? 'on' : ''}">${p.in_footer ? 'Evet' : 'Hayır'}</span></td>
+              <td class="right"><a class="btn ghost sm" href="/admin/sayfalar/${p.id}">Düzenle</a></td>
+            </tr>`
+          )}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+export function pageFormView(ctx, { pageRow = null }) {
+  const isNew = !pageRow;
+  const v = (key, fallback = '') => (pageRow ? pageRow[key] ?? fallback : fallback);
+  return html`
+    <div class="page-title">
+      <div><h1>${isNew ? 'Yeni Sayfa' : v('title')}</h1></div>
+      <a class="btn ghost" href="/admin/sayfalar">Listeye dön</a>
+    </div>
+    <form method="post" action="${isNew ? '/admin/sayfalar/yeni' : `/admin/sayfalar/${pageRow.id}`}">
+      <input type="hidden" name="_csrf" value="${ctx.csrf}" />
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-grid cols-2">
+            <label class="field"><span>Başlık *</span><input type="text" name="title" required value="${v('title')}" /></label>
+            <label class="field"><span>URL (slug)</span><input type="text" name="slug" value="${v('slug')}" /></label>
+          </div>
+          <label class="field"><span>İçerik</span>
+            <textarea name="body" style="min-height:320px">${v('body')}</textarea></label>
+          <div class="form-grid cols-2">
+            <label class="field"><span>Sıra</span><input type="number" name="position" value="${v('position', 0)}" /></label>
+            <label class="check"><input type="checkbox" name="in_footer" value="1" ${isNew || v('in_footer') ? 'checked' : ''} /> Alt menüde göster</label>
+          </div>
+        </div>
+      </div>
+      <div class="sticky-actions">
+        ${!isNew
+          ? html`<button class="btn danger" type="submit" formaction="/admin/sayfalar/${pageRow.id}/sil"
+              onclick="return confirm('Sayfa silinsin mi?')">Sil</button>`
+          : ''}
+        <button class="btn" type="submit">Kaydet</button>
+      </div>
+    </form>
+  `;
+}
+
+/* -------------------------------- ayarlar -------------------------------- */
+
+export function settingsView(ctx, { settings }) {
+  const f = (name, label, hint = '', type = 'text') => html`
+    <label class="field"><span>${label}</span>
+      <input type="${type}" name="${name}" value="${settings[name] ?? ''}" />
+      ${hint ? html`<span class="hint">${hint}</span>` : ''}</label>
+  `;
+  const t = (name, label, hint = '') => html`
+    <label class="field"><span>${label}</span><textarea name="${name}">${settings[name] ?? ''}</textarea>
+      ${hint ? html`<span class="hint">${hint}</span>` : ''}</label>
+  `;
+  return html`
+    <div class="page-title">
+      <div><h1>Ayarlar</h1><div class="sub">Mağaza görünümü ve içerikleri</div></div>
+    </div>
+    <form method="post" action="/admin/ayarlar" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="${ctx.csrf}" />
+
+      <div class="card">
+        <h2>Marka</h2>
+        <div class="form-grid cols-2">
+          ${f('site_name', 'Site adı')}
+          ${f('site_domain', 'Alan adı')}
+          ${f('logo_text', 'Logo – ana kelime', 'Örn: olur')}
+          ${f('logo_suffix', 'Logo – küçük ek', 'Örn: studio')}
+        </div>
+        <div class="form-grid" style="margin-top:14px">${t('tagline', 'Marka açıklaması (SEO)')}</div>
+      </div>
+
+      <div class="card">
+        <h2>Üst Duyuru Çubuğu</h2>
+        <div class="form-grid cols-2">
+          ${f('announcement', 'Duyuru metni')}
+          <label class="check"><input type="checkbox" name="announcement_active" value="1"
+            ${settings.announcement_active === '1' ? 'checked' : ''} /> Duyuru çubuğunu göster</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ana Sayfa Hero</h2>
+        <div class="form-grid cols-2">
+          <label class="field"><span>Hero görseli yükle</span><input type="file" name="hero_file" accept="image/*" /></label>
+          ${f('hero_image', 'veya görsel adresi')}
+          ${f('hero_title', 'Başlık (boş bırakılabilir)')}
+          ${f('hero_subtitle', 'Alt başlık')}
+          ${f('hero_cta_text', 'Buton metni')}
+          ${f('hero_cta_link', 'Buton bağlantısı')}
+        </div>
+        ${settings.hero_image ? html`<img src="${settings.hero_image}" alt="" style="margin-top:14px;max-width:320px;border-radius:8px" />` : ''}
+      </div>
+
+      <div class="card">
+        <h2>Metinler</h2>
+        <div class="form-grid">
+          ${f('quote_text', 'Kayan yazı / slogan')}
+          <div class="form-grid cols-2">
+            ${f('newsletter_title', 'Bülten başlığı')}
+            ${f('newsletter_text', 'Bülten açıklaması')}
+          </div>
+          ${t('shipping_info', 'Kargo ve teslimat metni')}
+          ${t('return_info', 'İade koşulları metni')}
+          ${t('care_info', 'Varsayılan kumaş/bakım metni')}
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Kargo ve Para Birimi</h2>
+        <div class="form-grid cols-3">
+          ${f('shipping_fee', 'Kargo ücreti (TL)', '', 'number')}
+          ${f('free_shipping_threshold', 'Ücretsiz kargo limiti (TL)', '0 = kapalı', 'number')}
+          ${f('currency_suffix', 'Para birimi eki', 'Örn: TL')}
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>İletişim ve Sosyal</h2>
+        <div class="form-grid cols-2">
+          ${f('contact_email', 'E-posta')}
+          ${f('contact_phone', 'Telefon')}
+          ${f('instagram', 'Instagram adresi')}
+          ${f('tiktok', 'TikTok adresi')}
+          ${f('contact_address', 'Adres')}
+        </div>
+      </div>
+
+      <div class="sticky-actions"><button class="btn" type="submit">Ayarları kaydet</button></div>
+    </form>
+
+    <div class="card">
+      <h2>Yönetici Parolası</h2>
+      <form method="post" action="/admin/parola" class="form-grid cols-3">
+        <input type="hidden" name="_csrf" value="${ctx.csrf}" />
+        <label class="field"><span>Mevcut parola</span><input type="password" name="current" required /></label>
+        <label class="field"><span>Yeni parola</span><input type="password" name="next" required minlength="8" /></label>
+        <label class="field"><span>Yeni parola (tekrar)</span><input type="password" name="next2" required minlength="8" /></label>
+        <div><button class="btn ghost" type="submit">Parolayı değiştir</button></div>
+      </form>
+    </div>
+  `;
+}

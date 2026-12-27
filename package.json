@@ -1,0 +1,18 @@
+{
+  "name": "olurstudio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OLUR STUDIO - e-ticaret sitesi ve yonetim paneli",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node src/seed.js",
+    "seed:reset": "node src/seed.js --force",
+    "images": "node scripts/fetch-images.mjs",
+    "test": "node scripts/smoke-test.mjs"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

@@ -1,0 +1,411 @@
+/* =========================================================
+   Ana sayfa bölümleri: hero, USP şeridi, koleksiyon kutuları,
+   kayan yazı, editoryal blok, banner
+   Sahibi: çekirdek.
+   ========================================================= */
+
+.hero {
+  position: relative;
+  width: 100%;
+  height: calc(100svh - var(--header-h) - var(--bar-h));
+  min-height: 460px;
+  overflow: hidden;
+  background: var(--sand);
+}
+
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.1s var(--ease);
+}
+
+.hero-slide.is-active {
+  opacity: 1;
+}
+
+.hero-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* dikey çekimlerde yüzün kadraj dışında kalmaması için üst üçlüye yaslanır */
+  object-position: center 28%;
+}
+
+.hero-slide::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 3;
+  padding: 0 var(--gutter) 54px;
+  color: #fff;
+  text-align: center;
+}
+
+.hero-overlay .eyebrow {
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 14px;
+}
+
+.hero-overlay h1 {
+  font-size: clamp(28px, 4.4vw, 60px);
+  font-weight: 200;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.3);
+}
+
+.hero-overlay p {
+  margin: 12px auto 22px;
+  font-size: var(--fs-md);
+  letter-spacing: 0.04em;
+  max-width: 560px;
+  text-shadow: 0 1px 20px rgba(0, 0, 0, 0.4);
+}
+
+.hero-cta {
+  display: inline-block;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  color: #fff;
+  padding: 13px 32px;
+  font-size: var(--fs-sm);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+
+.hero-cta:hover {
+  background: #fff;
+  color: var(--ink);
+}
+
+.hero-cta + .hero-cta {
+  margin-left: 10px;
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.hero-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 20px;
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.hero-dots button {
+  width: 28px;
+  height: 2px;
+  padding: 0;
+  border: 0;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.hero-dots button[aria-current='true'] {
+  background: #fff;
+}
+
+/* ------------------------------- USP şeridi ----------------------------- */
+
+.usp {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--line);
+  background: var(--cream);
+}
+
+.usp-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 18px 16px;
+  border-left: 1px solid var(--line);
+  text-align: left;
+}
+
+.usp-item:first-child {
+  border-left: 0;
+}
+
+.usp-item svg {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+  color: var(--brown);
+}
+
+.usp-item strong {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.usp-item span {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* --------------------------- koleksiyon kutuları ------------------------ */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.tile {
+  position: relative;
+  aspect-ratio: 3 / 3.3;
+  overflow: hidden;
+  background: var(--sand);
+  display: block;
+}
+
+.tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s var(--ease);
+}
+
+.tile:hover img {
+  transform: scale(1.045);
+}
+
+.tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.35));
+}
+
+.tile-label {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: #fff;
+  gap: 10px;
+}
+
+.tile-label strong {
+  font-size: clamp(26px, 3.4vw, 50px);
+  font-weight: 200;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.3);
+}
+
+.tile-label span {
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: all var(--fast) var(--ease);
+}
+
+.tile:hover .tile-label span {
+  opacity: 0.9;
+  transform: none;
+}
+
+/* ------------------------------- kayan yazı ----------------------------- */
+
+.marquee {
+  overflow: hidden;
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--cream);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 38s linear infinite;
+}
+
+.marquee-track span {
+  font-size: clamp(22px, 3.2vw, 40px);
+  font-weight: 200;
+  white-space: nowrap;
+  padding-right: 64px;
+  color: var(--ink);
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ------------------------------- editoryal ------------------------------ */
+
+.editorial {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  background: var(--sand);
+}
+
+.editorial.reverse .editorial-media {
+  order: 2;
+}
+
+.editorial-media {
+  position: relative;
+  min-height: 460px;
+  overflow: hidden;
+}
+
+.editorial-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.editorial-body {
+  display: grid;
+  align-content: center;
+  gap: 16px;
+  padding: clamp(32px, 6vw, 86px);
+}
+
+.editorial-body h2 {
+  font-size: clamp(24px, 3.2vw, 40px);
+  font-weight: 200;
+}
+
+.editorial-body p {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: 1.95;
+  color: var(--ink-soft);
+  max-width: 460px;
+}
+
+.editorial-body .btn {
+  width: auto;
+  justify-self: start;
+  padding-inline: 32px;
+}
+
+/* --------------------------------- banner ------------------------------- */
+
+.promo-banner {
+  position: relative;
+  min-height: 340px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  text-align: center;
+  color: #fff;
+}
+
+.promo-banner img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.promo-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(27, 21, 18, 0.38);
+}
+
+.promo-inner {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  padding: 40px var(--gutter);
+}
+
+.promo-inner h2 {
+  font-size: clamp(24px, 3.6vw, 44px);
+  font-weight: 200;
+}
+
+.promo-inner p {
+  margin: 0;
+  font-size: var(--fs-md);
+  max-width: 520px;
+  line-height: 1.8;
+}
+
+/* ------------------------------ instagram ------------------------------- */
+
+.ig-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.ig-grid a {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--sand);
+}
+
+.ig-grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s var(--ease);
+}
+
+.ig-grid a:hover img {
+  transform: scale(1.06);
+}
+
+/* ------------------------------- duyarlılık ----------------------------- */
+
+@media (max-width: 1000px) {
+  .usp {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .usp-item:nth-child(3) {
+    border-left: 0;
+  }
+  .usp-item:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .ig-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .tiles {
+    grid-template-columns: 1fr;
+  }
+  .tile {
+    aspect-ratio: 16 / 11;
+  }
+  .editorial {
+    grid-template-columns: 1fr;
+  }
+  .editorial.reverse .editorial-media {
+    order: 0;
+  }
+  .editorial-media {
+    min-height: 320px;
+  }
+}

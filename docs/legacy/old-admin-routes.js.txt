@@ -1,0 +1,727 @@
+import { db, allSettings, setSetting, DEFAULT_SETTINGS } from '../db.js';
+import { listProducts, listCollections, getProductById, getOrderById, ORDER_STATUSES } from '../models.js';
+import { hashPassword, verifyPassword } from '../lib/auth.js';
+import { saveUpload, saveUploads, deleteUpload } from '../lib/uploads.js';
+import { sendHtml, redirect, str, num, bool } from '../lib/http.js';
+import { slugify } from '../lib/html.js';
+import {
+  adminPage,
+  adminLoginView,
+  dashboardView,
+  productListView,
+  productFormView,
+  collectionListView,
+  collectionFormView,
+  orderListView,
+  orderDetailView,
+  customerListView,
+  subscriberListView,
+  pageListView,
+  pageFormView,
+  settingsView,
+} from '../views/admin.js';
+
+function adminCount() {
+  return db.prepare('SELECT COUNT(*) AS n FROM admins').get().n;
+}
+
+function navCounts() {
+  return {
+    '/admin/siparisler': db.prepare("SELECT COUNT(*) AS n FROM orders WHERE status = 'pending'").get().n,
+    '/admin/urunler': db.prepare('SELECT COUNT(*) AS n FROM products').get().n,
+  };
+}
+
+function uniqueSlug(table, desired, excludeId = null) {
+  let base = slugify(desired) || 'kayit';
+  let slug = base;
+  let i = 2;
+  const sql = excludeId
+    ? `SELECT id FROM ${table} WHERE slug = ? AND id <> ?`
+    : `SELECT id FROM ${table} WHERE slug = ?`;
+  const stmt = db.prepare(sql);
+  while (excludeId ? stmt.get(slug, excludeId) : stmt.get(slug)) {
+    slug = `${base}-${i++}`;
+  }
+  return slug;
+}
+
+/** Form alanlarından varyant satırlarını toplar. */
+function collectVariants(fields) {
+  const indexes = new Set();
+  for (const key of Object.keys(fields)) {
+    const match = key.match(/^variant_size_(.+)$/);
+    if (match) indexes.add(match[1]);
+  }
+  const rows = [];
+  for (const index of indexes) {
+    const size = str(fields[`variant_size_${index}`]);
+    if (!size) continue;
+    rows.push({
+      id: num(fields[`variant_id_${index}`], 0) || null,
+      size,
+      stock: Math.max(0, Math.round(num(fields[`variant_stock_${index}`], 0))),
+      sku: str(fields[`variant_sku_${index}`]),
+      position: Math.round(num(fields[`variant_position_${index}`], 0)),
+    });
+  }
+  return rows.sort((a, b) => a.position - b.position);
+}
+
+function syncVariants(productId, rows) {
+  const existing = db.prepare('SELECT id FROM variants WHERE product_id = ?').all(productId).map((r) => r.id);
+  const keep = new Set();
+
+  const insert = db.prepare('INSERT INTO variants (product_id, size, stock, sku, position) VALUES (?, ?, ?, ?, ?)');
+  const update = db.prepare('UPDATE variants SET size = ?, stock = ?, sku = ?, position = ? WHERE id = ? AND product_id = ?');
+
+  rows.forEach((row, i) => {
+    const position = row.position || i;
+    if (row.id && existing.includes(row.id)) {
+      update.run(row.size, row.stock, row.sku, position, row.id, productId);
+      keep.add(row.id);
+    } else {
+      const result = insert.run(productId, row.size, row.stock, row.sku, position);
+      keep.add(Number(result.lastInsertRowid));
+    }
+  });
+
+  for (const id of existing) {
+    if (!keep.has(id)) db.prepare('DELETE FROM variants WHERE id = ?').run(id);
+  }
+}
+
+function syncImages(productId, ctx) {
+  const { body, files } = ctx;
+
+  // sıralama güncellemesi
+  for (const key of Object.keys(body)) {
+    const match = key.match(/^image_pos_(\d+)$/);
+    if (match) {
+      db.prepare('UPDATE product_images SET position = ? WHERE id = ? AND product_id = ?')
+        .run(Math.round(num(body[key], 0)), Number(match[1]), productId);
+    }
+  }
+
+  // silme
+  const toDelete = [].concat(body.image_delete ?? []).filter(Boolean);
+  for (const id of toDelete) {
+    const row = db.prepare('SELECT url FROM product_images WHERE id = ? AND product_id = ?').get(Number(id), productId);
+    if (row) {
+      deleteUpload(row.url);
+      db.prepare('DELETE FROM product_images WHERE id = ?').run(Number(id));
+    }
+  }
+
+  // yeni görseller
+  const maxRow = db.prepare('SELECT COALESCE(MAX(position), -1) AS p FROM product_images WHERE product_id = ?').get(productId);
+  let position = maxRow.p + 1;
+  const insert = db.prepare('INSERT INTO product_images (product_id, url, position) VALUES (?, ?, ?)');
+
+  for (const url of saveUploads(files.images)) insert.run(productId, url, position++);
+
+  for (const line of str(body.image_urls).split('\n')) {
+    const url = line.trim();
+    if (url && /^(https?:\/\/|\/)/i.test(url)) insert.run(productId, url, position++);
+  }
+}
+
+/* ======================================================================== */
+
+export function registerAdminRoutes(router) {
+  /* --------------------------------- giriş ------------------------------ */
+
+  router.get('/admin/giris', (ctx) => {
+    if (ctx.admin) return redirect(ctx.res, '/admin');
+    sendHtml(ctx.res, adminLoginView(ctx, { firstRun: adminCount() === 0 }));
+  });
+
+  router.post('/admin/giris', (ctx) => {
+    if (!ctx.verifyCsrf()) return;
+    const firstRun = adminCount() === 0;
+    const email = str(ctx.body.email).toLowerCase();
+    const password = str(ctx.body.password);
+
+    if (firstRun) {
+      if (password.length < 8) {
+        return sendHtml(ctx.res, adminLoginView(ctx, { firstRun, email, error: 'Parola en az 8 karakter olmalı.' }), 400);
+      }
+      if (password !== str(ctx.body.password2)) {
+        return sendHtml(ctx.res, adminLoginView(ctx, { firstRun, email, error: 'Parolalar eşleşmiyor.' }), 400);
+      }
+      const result = db
+        .prepare('INSERT INTO admins (email, name, password_hash) VALUES (?, ?, ?)')
+        .run(email, str(ctx.body.name) || 'Yönetici', hashPassword(password));
+      ctx.session.set('admin_id', Number(result.lastInsertRowid));
+      return redirect(ctx.res, '/admin');
+    }
+
+    const row = db.prepare('SELECT * FROM admins WHERE email = ?').get(email);
+    if (!row || !verifyPassword(password, row.password_hash)) {
+      return sendHtml(ctx.res, adminLoginView(ctx, { email, error: 'E-posta veya parola hatalı.' }), 401);
+    }
+    ctx.session.set('admin_id', row.id);
+    redirect(ctx.res, '/admin');
+  });
+
+  router.post('/admin/cikis', (ctx) => {
+    if (!ctx.verifyCsrf()) return;
+    ctx.session.unset('admin_id');
+    redirect(ctx.res, '/admin/giris');
+  });
+
+  /* ------------------------------ genel bakış --------------------------- */
+
+  router.get('/admin', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    const stats = {
+      revenue:
+        db.prepare("SELECT COALESCE(SUM(total), 0) AS v FROM orders WHERE status NOT IN ('cancelled','refunded')").get().v,
+      orders: db.prepare('SELECT COUNT(*) AS n FROM orders').get().n,
+      pendingOrders: db.prepare("SELECT COUNT(*) AS n FROM orders WHERE status = 'pending'").get().n,
+      products: db.prepare('SELECT COUNT(*) AS n FROM products').get().n,
+      activeProducts: db.prepare('SELECT COUNT(*) AS n FROM products WHERE is_active = 1').get().n,
+      customers: db.prepare('SELECT COUNT(*) AS n FROM customers').get().n,
+      subscribers: db.prepare('SELECT COUNT(*) AS n FROM subscribers').get().n,
+    };
+    const recentOrders = db.prepare('SELECT * FROM orders ORDER BY id DESC LIMIT 8').all();
+    const lowStock = db
+      .prepare(
+        `SELECT v.*, p.title, p.color FROM variants v
+         JOIN products p ON p.id = v.product_id
+         WHERE v.stock <= 3 AND p.is_active = 1
+         ORDER BY v.stock ASC, p.title LIMIT 10`
+      )
+      .all();
+    sendHtml(
+      ctx.res,
+      adminPage({
+        ctx,
+        title: 'Genel Bakış',
+        active: '/admin',
+        counts: navCounts(),
+        body: dashboardView(ctx, { stats, recentOrders, lowStock }),
+      })
+    );
+  });
+
+  /* -------------------------------- ürünler ----------------------------- */
+
+  router.get('/admin/urunler', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    const search = str(ctx.query.get('q'));
+    const collectionId = str(ctx.query.get('collection'));
+    const products = listProducts({
+      onlyActive: false,
+      search,
+      collectionId: collectionId ? Number(collectionId) : null,
+      sort: 'position',
+    });
+    sendHtml(
+      ctx.res,
+      adminPage({
+        ctx,
+        title: 'Ürünler',
+        active: '/admin/urunler',
+        counts: navCounts(),
+        body: productListView(ctx, { products, search, collections: listCollections({ onlyActive: false }), collectionId }),
+      })
+    );
+  });
+
+  router.get('/admin/urunler/yeni', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    sendHtml(
+      ctx.res,
+      adminPage({
+        ctx,
+        title: 'Yeni Ürün',
+        active: '/admin/urunler',
+        counts: navCounts(),
+        body: productFormView(ctx, {
+          collections: listCollections({ onlyActive: false }),
+          variants: ['XS', 'S', 'M', 'L'].map((size, i) => ({ id: '', size, stock: 10, sku: '', position: i })),
+        }),
+      })
+    );
+  });
+
+  router.post('/admin/urunler/yeni', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    if (!ctx.verifyCsrf()) return;
+    const title = str(ctx.body.title);
+    if (!title) {
+      ctx.session.flash('Ürün adı zorunlu.', 'error');
+      return redirect(ctx.res, '/admin/urunler/yeni');
+    }
+    const slug = uniqueSlug('products', str(ctx.body.slug) || `${title} ${str(ctx.body.color)}`);
+    const result = db
+      .prepare(
+        `INSERT INTO products (slug, title, description, price, compare_price, collection_id, color,
+                               fabric, size_table, is_active, is_new, position)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(
+        slug,
+        title,
+        str(ctx.body.description),
+        num(ctx.body.price, 0),
+        num(ctx.body.compare_price, 0),
+        num(ctx.body.collection_id, 0) || null,
+        str(ctx.body.color),
+        str(ctx.body.fabric),
+        str(ctx.body.size_table),
+        bool(ctx.body.is_active) ? 1 : 0,
+        bool(ctx.body.is_new) ? 1 : 0,
+        Math.round(num(ctx.body.position, 0))
+      );
+    const productId = Number(result.lastInsertRowid);
+    syncVariants(productId, collectVariants(ctx.body));
+    syncImages(productId, ctx);
+    ctx.session.flash('Ürün oluşturuldu.');
+    redirect(ctx.res, `/admin/urunler/${productId}`);
+  });
+
+  router.get('/admin/urunler/:id', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    const product = getProductById(Number(ctx.params.id));
+    if (!product) return ctx.notFound();
+    sendHtml(
+      ctx.res,
+      adminPage({
+        ctx,
+        title: product.title,
+        active: '/admin/urunler',
+        counts: navCounts(),
+        body: productFormView(ctx, {
+          product,
+          collections: listCollections({ onlyActive: false }),
+          images: product.images,
+          variants: product.variants,
+        }),
+      })
+    );
+  });
+
+  router.post('/admin/urunler/:id', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    if (!ctx.verifyCsrf()) return;
+    const id = Number(ctx.params.id);
+    const product = getProductById(id);
+    if (!product) return ctx.notFound();
+
+    const title = str(ctx.body.title) || product.title;
+    const slug = uniqueSlug('products', str(ctx.body.slug) || title, id);
+    db.prepare(
+      `UPDATE products SET slug = ?, title = ?, description = ?, price = ?, compare_price = ?,
+         collection_id = ?, color = ?, fabric = ?, size_table = ?, is_active = ?, is_new = ?, position = ?
+       WHERE id = ?`
+    ).run(
+      slug,
+      title,
+      str(ctx.body.description),
+      num(ctx.body.price, 0),
+      num(ctx.body.compare_price, 0),
+      num(ctx.body.collection_id, 0) || null,
+      str(ctx.body.color),
+      str(ctx.body.fabric),
+      str(ctx.body.size_table),
+      bool(ctx.body.is_active) ? 1 : 0,
+      bool(ctx.body.is_new) ? 1 : 0,
+      Math.round(num(ctx.body.position, 0)),
+      id
+    );
+    syncVariants(id, collectVariants(ctx.body));
+    syncImages(id, ctx);
+    ctx.session.flash('Ürün güncellendi.');
+    redirect(ctx.res, `/admin/urunler/${id}`);
+  });
+
+  router.post('/admin/urunler/:id/sil', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    if (!ctx.verifyCsrf()) return;
+    const id = Number(ctx.params.id);
+    for (const row of db.prepare('SELECT url FROM product_images WHERE product_id = ?').all(id)) {
+      deleteUpload(row.url);
+    }
+    db.prepare('DELETE FROM products WHERE id = ?').run(id);
+    ctx.session.flash('Ürün silindi.');
+    redirect(ctx.res, '/admin/urunler');
+  });
+
+  /* ----------------------------- koleksiyonlar -------------------------- */
+
+  router.get('/admin/koleksiyonlar', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    const collections = db
+      .prepare(
+        `SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.collection_id = c.id) AS product_count
+         FROM collections c ORDER BY c.position, c.id`
+      )
+      .all();
+    sendHtml(
+      ctx.res,
+      adminPage({
+        ctx,
+        title: 'Koleksiyonlar',
+        active: '/admin/koleksiyonlar',
+        counts: navCounts(),
+        body: collectionListView(ctx, { collections }),
+      })
+    );
+  });
+
+  router.get('/admin/koleksiyonlar/yeni', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    sendHtml(
+      ctx.res,
+      adminPage({
+        ctx,
+        title: 'Yeni Koleksiyon',
+        active: '/admin/koleksiyonlar',
+        counts: navCounts(),
+        body: collectionFormView(ctx, {}),
+      })
+    );
+  });
+
+  const saveCollection = (ctx, existing) => {
+    const title = str(ctx.body.title);
+    if (!title) {
+      ctx.session.flash('Başlık zorunlu.', 'error');
+      return redirect(ctx.res, existing ? `/admin/koleksiyonlar/${existing.id}` : '/admin/koleksiyonlar/yeni');
+    }
+    const slug = uniqueSlug('collections', str(ctx.body.slug) || title, existing?.id ?? null);
+    const uploaded = saveUpload([].concat(ctx.files.image ?? [])[0]);
+    const image = uploaded || str(ctx.body.image_url) || existing?.image || '';
+
+    if (existing) {
+      if (uploaded && existing.image && existing.image !== image) deleteUpload(existing.image);
+      db.prepare(
+        'UPDATE collections SET slug = ?, title = ?, description = ?, image = ?, position = ?, featured = ?, is_active = ? WHERE id = ?'
+      ).run(
+        slug,
+        title,
+        str(ctx.body.description),
+        image,
+        Math.round(num(ctx.body.position, 0)),
+        bool(ctx.body.featured) ? 1 : 0,
+        bool(ctx.body.is_active) ? 1 : 0,
+        existing.id
+      );
+      ctx.session.flash('Koleksiyon güncellendi.');
+      return redirect(ctx.res, `/admin/koleksiyonlar/${existing.id}`);
+    }
+
+    const result = db
+      .prepare(
+        'INSERT INTO collections (slug, title, description, image, position, featured, is_active) VALUES (?, ?, ?, ?, ?, ?, ?)'
+      )
+      .run(
+        slug,
+        title,
+        str(ctx.body.description),
+        image,
+        Math.round(num(ctx.body.position, 0)),
+        bool(ctx.body.featured) ? 1 : 0,
+        bool(ctx.body.is_active) ? 1 : 0
+      );
+    ctx.session.flash('Koleksiyon oluşturuldu.');
+    redirect(ctx.res, `/admin/koleksiyonlar/${Number(result.lastInsertRowid)}`);
+  };
+
+  router.post('/admin/koleksiyonlar/yeni', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    if (!ctx.verifyCsrf()) return;
+    saveCollection(ctx, null);
+  });
+
+  router.get('/admin/koleksiyonlar/:id', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    const collection = db.prepare('SELECT * FROM collections WHERE id = ?').get(Number(ctx.params.id));
+    if (!collection) return ctx.notFound();
+    sendHtml(
+      ctx.res,
+      adminPage({
+        ctx,
+        title: collection.title,
+        active: '/admin/koleksiyonlar',
+        counts: navCounts(),
+        body: collectionFormView(ctx, { collection }),
+      })
+    );
+  });
+
+  router.post('/admin/koleksiyonlar/:id', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    if (!ctx.verifyCsrf()) return;
+    const collection = db.prepare('SELECT * FROM collections WHERE id = ?').get(Number(ctx.params.id));
+    if (!collection) return ctx.notFound();
+    saveCollection(ctx, collection);
+  });
+
+  router.post('/admin/koleksiyonlar/:id/sil', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    if (!ctx.verifyCsrf()) return;
+    db.prepare('DELETE FROM collections WHERE id = ?').run(Number(ctx.params.id));
+    ctx.session.flash('Koleksiyon silindi.');
+    redirect(ctx.res, '/admin/koleksiyonlar');
+  });
+
+  /* ------------------------------- siparişler --------------------------- */
+
+  router.get('/admin/siparisler', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    const status = str(ctx.query.get('status'));
+    const search = str(ctx.query.get('q'));
+    const where = [];
+    const params = [];
+    if (status && status in ORDER_STATUSES) {
+      where.push('status = ?');
+      params.push(status);
+    }
+    if (search) {
+      where.push('(number LIKE ? OR name LIKE ? OR email LIKE ?)');
+      const like = `%${search}%`;
+      params.push(like, like, like);
+    }
+    const orders = db
+      .prepare(`SELECT * FROM orders ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY id DESC LIMIT 200`)
+      .all(...params);
+    sendHtml(
+      ctx.res,
+      adminPage({
+        ctx,
+        title: 'Siparişler',
+        active: '/admin/siparisler',
+        counts: navCounts(),
+        body: orderListView(ctx, { orders, status, search }),
+      })
+    );
+  });
+
+  router.get('/admin/siparisler/:id', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    const order = getOrderById(Number(ctx.params.id));
+    if (!order) return ctx.notFound();
+    sendHtml(
+      ctx.res,
+      adminPage({
+        ctx,
+        title: order.number,
+        active: '/admin/siparisler',
+        counts: navCounts(),
+        body: orderDetailView(ctx, { order }),
+      })
+    );
+  });
+
+  router.post('/admin/siparisler/:id', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    if (!ctx.verifyCsrf()) return;
+    const id = Number(ctx.params.id);
+    const status = str(ctx.body.status);
+    if (!(status in ORDER_STATUSES)) {
+      ctx.session.flash('Geçersiz durum.', 'error');
+      return redirect(ctx.res, `/admin/siparisler/${id}`);
+    }
+    db.prepare('UPDATE orders SET status = ?, tracking_no = ? WHERE id = ?').run(status, str(ctx.body.tracking_no), id);
+    ctx.session.flash('Sipariş güncellendi.');
+    redirect(ctx.res, `/admin/siparisler/${id}`);
+  });
+
+  /* -------------------------------- müşteri ----------------------------- */
+
+  router.get('/admin/musteriler', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    const customers = db
+      .prepare(
+        `SELECT c.*,
+           (SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.id) AS order_count,
+           (SELECT COALESCE(SUM(o.total), 0) FROM orders o WHERE o.customer_id = c.id
+             AND o.status NOT IN ('cancelled','refunded')) AS spent
+         FROM customers c ORDER BY c.id DESC`
+      )
+      .all();
+    sendHtml(
+      ctx.res,
+      adminPage({
+        ctx,
+        title: 'Müşteriler',
+        active: '/admin/musteriler',
+        counts: navCounts(),
+        body: customerListView(ctx, { customers }),
+      })
+    );
+  });
+
+  router.get('/admin/aboneler', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    const subscribers = db.prepare('SELECT * FROM subscribers ORDER BY id DESC').all();
+    sendHtml(
+      ctx.res,
+      adminPage({
+        ctx,
+        title: 'Bülten',
+        active: '/admin/aboneler',
+        counts: navCounts(),
+        body: subscriberListView(ctx, { subscribers }),
+      })
+    );
+  });
+
+  router.get('/admin/aboneler.csv', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    const rows = db.prepare('SELECT email, created_at FROM subscribers ORDER BY id DESC').all();
+    const csv = ['email,tarih', ...rows.map((r) => `${r.email},${r.created_at}`)].join('\n');
+    ctx.res.writeHead(200, {
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': 'attachment; filename="aboneler.csv"',
+    });
+    ctx.res.end(csv);
+  });
+
+  router.post('/admin/aboneler/:id/sil', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    if (!ctx.verifyCsrf()) return;
+    db.prepare('DELETE FROM subscribers WHERE id = ?').run(Number(ctx.params.id));
+    redirect(ctx.res, '/admin/aboneler');
+  });
+
+  /* -------------------------------- sayfalar ---------------------------- */
+
+  router.get('/admin/sayfalar', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    const pages = db.prepare('SELECT * FROM pages ORDER BY position, id').all();
+    sendHtml(
+      ctx.res,
+      adminPage({ ctx, title: 'Sayfalar', active: '/admin/sayfalar', counts: navCounts(), body: pageListView(ctx, { pages }) })
+    );
+  });
+
+  router.get('/admin/sayfalar/yeni', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    sendHtml(
+      ctx.res,
+      adminPage({ ctx, title: 'Yeni Sayfa', active: '/admin/sayfalar', counts: navCounts(), body: pageFormView(ctx, {}) })
+    );
+  });
+
+  router.post('/admin/sayfalar/yeni', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    if (!ctx.verifyCsrf()) return;
+    const title = str(ctx.body.title);
+    if (!title) {
+      ctx.session.flash('Başlık zorunlu.', 'error');
+      return redirect(ctx.res, '/admin/sayfalar/yeni');
+    }
+    const result = db
+      .prepare('INSERT INTO pages (slug, title, body, position, in_footer) VALUES (?, ?, ?, ?, ?)')
+      .run(
+        uniqueSlug('pages', str(ctx.body.slug) || title),
+        title,
+        str(ctx.body.body),
+        Math.round(num(ctx.body.position, 0)),
+        bool(ctx.body.in_footer) ? 1 : 0
+      );
+    ctx.session.flash('Sayfa oluşturuldu.');
+    redirect(ctx.res, `/admin/sayfalar/${Number(result.lastInsertRowid)}`);
+  });
+
+  router.get('/admin/sayfalar/:id', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    const pageRow = db.prepare('SELECT * FROM pages WHERE id = ?').get(Number(ctx.params.id));
+    if (!pageRow) return ctx.notFound();
+    sendHtml(
+      ctx.res,
+      adminPage({
+        ctx,
+        title: pageRow.title,
+        active: '/admin/sayfalar',
+        counts: navCounts(),
+        body: pageFormView(ctx, { pageRow }),
+      })
+    );
+  });
+
+  router.post('/admin/sayfalar/:id', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    if (!ctx.verifyCsrf()) return;
+    const id = Number(ctx.params.id);
+    const existing = db.prepare('SELECT * FROM pages WHERE id = ?').get(id);
+    if (!existing) return ctx.notFound();
+    const title = str(ctx.body.title) || existing.title;
+    db.prepare('UPDATE pages SET slug = ?, title = ?, body = ?, position = ?, in_footer = ? WHERE id = ?').run(
+      uniqueSlug('pages', str(ctx.body.slug) || title, id),
+      title,
+      str(ctx.body.body),
+      Math.round(num(ctx.body.position, 0)),
+      bool(ctx.body.in_footer) ? 1 : 0,
+      id
+    );
+    ctx.session.flash('Sayfa güncellendi.');
+    redirect(ctx.res, `/admin/sayfalar/${id}`);
+  });
+
+  router.post('/admin/sayfalar/:id/sil', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    if (!ctx.verifyCsrf()) return;
+    db.prepare('DELETE FROM pages WHERE id = ?').run(Number(ctx.params.id));
+    ctx.session.flash('Sayfa silindi.');
+    redirect(ctx.res, '/admin/sayfalar');
+  });
+
+  /* -------------------------------- ayarlar ----------------------------- */
+
+  router.get('/admin/ayarlar', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    sendHtml(
+      ctx.res,
+      adminPage({
+        ctx,
+        title: 'Ayarlar',
+        active: '/admin/ayarlar',
+        counts: navCounts(),
+        body: settingsView(ctx, { settings: allSettings() }),
+      })
+    );
+  });
+
+  router.post('/admin/ayarlar', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    if (!ctx.verifyCsrf()) return;
+
+    const heroUpload = saveUpload([].concat(ctx.files.hero_file ?? [])[0]);
+    const textKeys = Object.keys(DEFAULT_SETTINGS).filter((k) => k !== 'announcement_active');
+
+    for (const key of textKeys) {
+      if (key === 'hero_image' && heroUpload) {
+        setSetting('hero_image', heroUpload);
+        continue;
+      }
+      if (key in ctx.body) setSetting(key, str(ctx.body[key]));
+    }
+    setSetting('announcement_active', bool(ctx.body.announcement_active) ? '1' : '0');
+
+    ctx.session.flash('Ayarlar kaydedildi.');
+    redirect(ctx.res, '/admin/ayarlar');
+  });
+
+  router.post('/admin/parola', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    if (!ctx.verifyCsrf()) return;
+    const row = db.prepare('SELECT * FROM admins WHERE id = ?').get(ctx.admin.id);
+    const next = str(ctx.body.next);
+    if (!verifyPassword(str(ctx.body.current), row.password_hash)) {
+      ctx.session.flash('Mevcut parola hatalı.', 'error');
+    } else if (next.length < 8) {
+      ctx.session.flash('Yeni parola en az 8 karakter olmalı.', 'error');
+    } else if (next !== str(ctx.body.next2)) {
+      ctx.session.flash('Yeni parolalar eşleşmiyor.', 'error');
+    } else {
+      db.prepare('UPDATE admins SET password_hash = ? WHERE id = ?').run(hashPassword(next), row.id);
+      ctx.session.flash('Parola güncellendi.');
+    }
+    redirect(ctx.res, '/admin/ayarlar');
+  });
+}

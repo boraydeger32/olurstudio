@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f7f4f2"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.18"/>
+      <stop offset="0.35" stop-color="#fff" stop-opacity="0.12"/>
+      <stop offset="0.72" stop-color="#000" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.22"/>
+    </linearGradient>
+    <radialGradient id="floor" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#cfc6c0" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#cfc6c0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <ellipse cx="300" cy="690" rx="150" ry="26" fill="url(#floor)"/>
+  <g transform="translate(600,0) scale(-1,1)">
+    <rect x="244" y="124" width="112" height="94" rx="13" fill="#f1eeea" stroke="#d9d2cb" stroke-width="1"/>
+    <path d="M196,214 C172,252 164,302 170,348 C175,394 184,424 198,452 C212,482 224,512 238,544 C250,570 264,562 278,538 C287,522 293,512 300,500 C307,512 313,522 322,538 C336,562 350,570 362,544 C376,512 388,482 402,452 C416,424 425,394 430,348 C436,302 428,252 404,214 Z" fill="#f1eeea" stroke="#d9d2cb" stroke-width="1"/>
+    <path d="M196,214 C172,252 164,302 170,348 C175,394 184,424 198,452 C212,482 224,512 238,544 C250,570 264,562 278,538 C287,522 293,512 300,500 C307,512 313,522 322,538 C336,562 350,570 362,544 C376,512 388,482 402,452 C416,424 425,394 430,348 C436,302 428,252 404,214 Z" fill="url(#shade)"/>
+  </g>
+</svg>
