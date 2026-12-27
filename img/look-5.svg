@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1250" width="1000" height="1250" role="img">
+  <defs>
+    <linearGradient id="g25" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4b3a30"/><stop offset="1" stop-color="#16100d"/>
+    </linearGradient>
+    <radialGradient id="glow25" cx="55%" cy="49%" r="62%">
+      <stop offset="0" stop-color="#e2cebd" stop-opacity="0.42"/>
+      <stop offset="0.55" stop-color="#e2cebd" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#e2cebd" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain25">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="25"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.07"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="1000" height="1250" fill="url(#g25)"/>
+  <rect width="1000" height="1250" fill="url(#glow25)"/>
+  <g opacity="0.22" stroke="#e2cebd" fill="none" stroke-width="1">
+    <ellipse cx="620" cy="650" rx="300" ry="525"/>
+    <ellipse cx="380" cy="725" rx="220" ry="412.5"/>
+  </g>
+  <rect width="1000" height="1250" filter="url(#grain25)" opacity="0.5"/>
+  
+</svg>

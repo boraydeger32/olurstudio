@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f7f4f2"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.18"/>
+      <stop offset="0.35" stop-color="#fff" stop-opacity="0.12"/>
+      <stop offset="0.72" stop-color="#000" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.22"/>
+    </linearGradient>
+    <radialGradient id="floor" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#cfc6c0" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#cfc6c0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <ellipse cx="300" cy="690" rx="150" ry="26" fill="url(#floor)"/>
+  <g transform="translate(600,0) scale(-1,1)">
+    <rect x="204" y="126" width="25" height="92" rx="12.5" fill="#141414" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+    <rect x="371" y="126" width="25" height="92" rx="12.5" fill="#141414" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+    <path d="M196,214 C172,252 164,302 170,348 C175,392 182,424 190,470 C196,500 404,500 410,470 C418,424 425,392 430,348 C436,302 428,252 404,214 Z" fill="#141414" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+    <path d="M196,214 C172,252 164,302 170,348 C175,392 182,424 190,470 C196,500 404,500 410,470 C418,424 425,392 430,348 C436,302 428,252 404,214 Z" fill="url(#shade)"/>
+  </g>
+</svg>

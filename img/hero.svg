@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1050" width="1800" height="1050" role="img">
+  <defs>
+    <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#53402f"/><stop offset="1" stop-color="#15100c"/>
+    </linearGradient>
+    <radialGradient id="glow3" cx="51%" cy="33%" r="62%">
+      <stop offset="0" stop-color="#e4cdb8" stop-opacity="0.42"/>
+      <stop offset="0.55" stop-color="#e4cdb8" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#e4cdb8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain3">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="3"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.07"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="1800" height="1050" fill="url(#g3)"/>
+  <rect width="1800" height="1050" fill="url(#glow3)"/>
+  <g opacity="0.22" stroke="#e4cdb8" fill="none" stroke-width="1">
+    <ellipse cx="1116" cy="546" rx="540" ry="441"/>
+    <ellipse cx="684" cy="609" rx="396" ry="346.5"/>
+  </g>
+  <rect width="1800" height="1050" filter="url(#grain3)" opacity="0.5"/>
+  
+</svg>
