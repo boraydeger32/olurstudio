@@ -814,6 +814,50 @@ h4 {
   height: var(--header-h);
   display: flex;
   align-items: center;
+  transition: background 0.35s var(--ease), border-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+
+/* ---------------------- hero üzerine binen şeffaf başlık ----------------- */
+
+/* Ana sayfada başlık, hero görselinin üzerinde durur: zemin ve kenarlık yok,
+   yazılar açık renk. Hero'nun altına inildiğinde `is-solid` ile krem zemine döner. */
+.hero-header .header:not(.is-solid) {
+  background: transparent;
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+
+.hero-header .header:not(.is-solid) .nav > a,
+.hero-header .header:not(.is-solid) .nav > .has-menu > a,
+.hero-header .header:not(.is-solid) .icon-btn,
+.hero-header .header:not(.is-solid) .wordmark {
+  /* açık fotoğraflarda da okunabilsin diye saf krem + yumuşak gölge */
+  color: var(--cream);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55), 0 0 2px rgba(0, 0, 0, 0.3);
+}
+
+.hero-header .header:not(.is-solid) .icon-btn svg {
+  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.55));
+}
+
+.hero-header .header:not(.is-solid) .burger span {
+  background: var(--cream);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+
+.hero-header .header:not(.is-solid) .icon-btn .count {
+  background: var(--cream);
+  color: var(--brown);
+}
+
+/* açılır mega menü her hâlükârda okunaklı kalsın */
+.hero-header .header:not(.is-solid) .mega {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.hero-header .header:not(.is-solid) .mega a {
+  color: var(--ink);
 }
 
 .header-inner {
@@ -1897,6 +1941,12 @@ h4 {
   background: var(--sand);
 }
 
+/* Başlık şeffafken hero, başlığın altından başlar ve ekranı tam doldurur. */
+.hero-header .hero {
+  margin-top: calc(-1 * var(--header-h));
+  height: calc(100svh - var(--bar-h));
+}
+
 .hero-slide {
   position: absolute;
   inset: 0;
@@ -1916,11 +1966,20 @@ h4 {
   object-position: center 28%;
 }
 
+/* Üstteki koyulaştırma, şeffaf başlıktaki açık renk yazıların her fotoğrafta
+   okunaklı kalmasını sağlar; alttaki ise hero metnini taşır. */
 .hero-slide::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0.45) 100%);
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.58) 0%,
+    rgba(0, 0, 0, 0.34) 7%,
+    rgba(0, 0, 0, 0.12) 16%,
+    rgba(0, 0, 0, 0) 30%,
+    rgba(0, 0, 0, 0.45) 100%
+  );
 }
 
 .hero-overlay {
