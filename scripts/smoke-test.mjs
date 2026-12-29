@@ -244,6 +244,8 @@ async function testAdmin() {
     ['/admin/anasayfa', 'Ana sayfa düzenleyici'],
     ['/admin/sayfalar', 'Sayfalar'],
     ['/admin/kargo', 'Kargo'],
+    ['/admin/eposta', 'Giden e-postalar'],
+    ['/admin/yardim', 'Yardım'],
     ['/admin/ayarlar', 'Ayarlar'],
     ['/css/admin.css', 'Panel CSS'],
     ['/js/admin.js', 'Panel JS'],

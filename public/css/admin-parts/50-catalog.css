@@ -63,6 +63,126 @@
 
 /* --------------------------------- sekmeler ------------------------------ */
 
+/* --------------------- ana sayfa blok düzenleyicisi --------------------- */
+
+.section-list {
+  display: grid;
+  gap: 10px;
+}
+
+.section-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.section-summary {
+  display: grid;
+  grid-template-columns: 30px 1fr auto auto;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.section-summary::-webkit-details-marker {
+  display: none;
+}
+
+.section-summary:hover {
+  background: #fbfaf9;
+}
+
+.section-order {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--sand);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.section-ident strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.section-ident .muted {
+  font-size: 12px;
+}
+
+.section-toggle {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+details[open] > .section-summary .section-toggle::after {
+  content: ' ▲';
+}
+
+details:not([open]) > .section-summary .section-toggle::after {
+  content: ' ▼';
+}
+
+.section-body {
+  padding: 4px 16px 18px;
+  border-top: 1px solid var(--line);
+}
+
+.section-about {
+  margin: 14px 0 16px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.65;
+  background: var(--sand);
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+}
+
+.section-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.section-actions .spacer {
+  flex: 1;
+}
+
+.section-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px 22px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.section-legend div {
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.section-legend strong {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.section-legend span {
+  color: var(--muted);
+}
+
 .tabs .tab-nav {
   display: none;
   gap: 4px;

@@ -1,5 +1,5 @@
 import { html, price, formatDate } from '../../lib/html.js';
-import { pageTitle, card, adminPagination } from './shell.js';
+import { pageTitle, card, adminPagination, pageHelp } from './shell.js';
 import { stars } from '../layout.js';
 
 /**
@@ -221,9 +221,9 @@ export function productFormView(ctx, { product = null, collections, images = [],
                   <div class="form-grid cols-2">
                     <label class="field"><span>Ürün adı *</span>
                       <input type="text" name="title" required value="${v('title')}" /></label>
-                    <label class="field"><span>URL (slug)</span>
+                    <label class="field"><span>Bağlantı adresi</span>
                       <input type="text" name="slug" value="${v('slug')}" placeholder="otomatik oluşturulur" />
-                      <span class="hint">Boş bırakılırsa üründen türetilir.</span></label>
+                      <span class="hint">Ürünün site adresinin sonundaki kısım. Boş bırakırsan ürün adından üretilir.</span></label>
                   </div>
                   <div class="form-grid cols-3">
                     <label class="field"><span>Renk adı</span>
@@ -239,11 +239,12 @@ export function productFormView(ctx, { product = null, collections, images = [],
                         )}
                       </select></label>
                   </div>
-                  <label class="field"><span>Kısa açıklama</span>
+                  <label class="field"><span>Kısa açıklama (ürün kartında görünür)</span>
                     <input type="text" name="subtitle" value="${v('subtitle')}" placeholder="Ürün kartında görünür" /></label>
                   <label class="field"><span>Açıklama</span><textarea name="description">${v('description')}</textarea></label>
-                  <label class="field"><span>Etiketler</span>
-                    <input type="text" name="tags" value="${v('tags')}" placeholder="yeni, keten, yazlık (virgülle ayırın)" /></label>
+                  <label class="field"><span>Etiketler (virgülle ayır)</span>
+                    <input type="text" name="tags" value="${v('tags')}" placeholder="yeni, keten, yazlık (virgülle ayırın)" />
+                    <span class="hint">Arama ve filtrelemede kullanılır. Örn: bodysuit, kare yaka, indirim</span></label>
                   <div class="form-grid cols-2">
                     <label class="field"><span>Kumaş</span><textarea name="fabric">${v('fabric')}</textarea></label>
                     <label class="field"><span>Bakım</span><textarea name="care">${v('care')}</textarea></label>
@@ -261,11 +262,11 @@ export function productFormView(ctx, { product = null, collections, images = [],
                     <label class="field"><span>Satış fiyatı *</span>
                       <input type="number" name="price" step="0.01" min="0" required
                         value="${v('price', 0)}" data-price /></label>
-                    <label class="field"><span>Eski fiyat</span>
+                    <label class="field"><span>Eski fiyat (indirim göstergesi)</span>
                       <input type="number" name="compare_price" step="0.01" min="0"
                         value="${v('compare_price', 0)}" data-compare-price />
-                      <span class="hint">0 ise gösterilmez.</span></label>
-                    <label class="field"><span>Maliyet</span>
+                      <span class="hint">Satış fiyatından yüksek yazarsan ürün kartında üstü çizili görünür ve indirim rozeti çıkar. 0 = kapalı.</span></label>
+                    <label class="field"><span>Maliyet (yalnızca sana görünür)</span>
                       <input type="number" name="cost" step="0.01" min="0" value="${v('cost', 0)}" data-cost /></label>
                   </div>
                   <div class="margin-box" data-margin-box>
@@ -476,7 +477,8 @@ export function collectionFormView(ctx, { collection = null, productCount = 0 })
             html`<div class="form-grid">
               <div class="form-grid cols-2">
                 <label class="field"><span>Başlık *</span><input type="text" name="title" required value="${v('title')}" /></label>
-                <label class="field"><span>URL (slug)</span><input type="text" name="slug" value="${v('slug')}" /></label>
+                <label class="field"><span>Bağlantı adresi</span><input type="text" name="slug" value="${v('slug')}" />
+                  <span class="hint">Boş bırakırsan başlıktan üretilir.</span></label>
               </div>
               <label class="field"><span>Açıklama</span><textarea name="description">${v('description')}</textarea></label>
             </div>`
@@ -545,7 +547,13 @@ export function collectionFormView(ctx, { collection = null, productCount = 0 })
 
 export function mediaView(ctx, { media }) {
   return html`
-    ${pageTitle('Medya Kütüphanesi', { sub: `${media.length} görsel` })}
+    ${pageTitle('Görsel Kitaplığı', { sub: `${media.length} görsel` })}
+
+    ${pageHelp(
+      'Siteye yüklediğin tüm görseller burada toplanır. Bir görselin adresini kopyalayıp ' +
+        'ana sayfa bloklarında, koleksiyon kapaklarında veya ayarlardaki logo alanlarında ' +
+        'kullanabilirsin.'
+    )}
 
     ${card(
       'Görsel yükle',

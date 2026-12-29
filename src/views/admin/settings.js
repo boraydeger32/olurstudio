@@ -1,5 +1,5 @@
 import { html, price, formatDate } from '../../lib/html.js';
-import { pageTitle, card } from './shell.js';
+import { pageTitle, card, pageHelp } from './shell.js';
 
 /* ------------------------------- ayarlar -------------------------------- */
 
@@ -25,11 +25,31 @@ export function settingsView(ctx, { settings }) {
   const c = (...args) => toggle(settings, ...args);
 
   return html`
-    ${pageTitle('Ayarlar', { sub: 'Mağaza kimliği, ticaret kuralları, ödeme ve e-posta' })}
+    ${pageTitle('Mağaza Ayarları', {
+      sub: 'Mağazanın kimliği, ticaret kuralları, ödeme ve e-posta yapılandırması',
+    })}
+
+    ${pageHelp(
+      'Buradaki alanlar sitenin her yerini etkiler. Bir bölümü değiştirip sayfanın altındaki ' +
+        '“Ayarları kaydet” düğmesine basman yeterli — sekmeler arasında geçiş yapsan bile ' +
+        'tüm değişiklikler birlikte kaydedilir.'
+    )}
 
     <form method="post" action="/admin/ayarlar" enctype="multipart/form-data">
       <input type="hidden" name="_csrf" value="${ctx.csrf}" />
 
+      <div class="tabs" data-tabs>
+        <div class="tab-nav" role="tablist">
+          <button type="button" class="is-active" data-tab-btn="marka">Marka ve görünüm</button>
+          <button type="button" data-tab-btn="ticaret">Ticaret kuralları</button>
+          <button type="button" data-tab-btn="metin">Site metinleri</button>
+          <button type="button" data-tab-btn="iletisim">İletişim ve kurumsal</button>
+          <button type="button" data-tab-btn="odeme">Ödeme</button>
+          <button type="button" data-tab-btn="eposta">E-posta</button>
+          <button type="button" data-tab-btn="ileri">Arama motoru ve çerez</button>
+        </div>
+
+      <div class="tab-panel is-active" data-tab-panel="marka">
       ${card(
         'Marka',
         html`<div class="form-grid cols-2">
@@ -69,6 +89,9 @@ export function settingsView(ctx, { settings }) {
         </div>`
       )}
 
+      </div>
+
+      <div class="tab-panel" data-tab-panel="ticaret">
       ${card(
         'Ticaret kuralları',
         html`<div class="form-grid cols-4">
@@ -85,6 +108,9 @@ export function settingsView(ctx, { settings }) {
           </div>`
       )}
 
+      </div>
+
+      <div class="tab-panel" data-tab-panel="metin">
       ${card(
         'Ürün sayfası metinleri',
         html`<div class="form-grid">
@@ -98,6 +124,9 @@ export function settingsView(ctx, { settings }) {
         html`<div class="form-grid cols-2">${t('newsletter_title', 'Başlık')} ${t('newsletter_text', 'Açıklama')}</div>`
       )}
 
+      </div>
+
+      <div class="tab-panel" data-tab-panel="iletisim">
       ${card(
         'İletişim ve kurumsal',
         html`<div class="form-grid cols-2">
@@ -117,6 +146,9 @@ export function settingsView(ctx, { settings }) {
         </div>`
       )}
 
+      </div>
+
+      <div class="tab-panel" data-tab-panel="odeme">
       ${card(
         'Ödeme',
         html`<div class="form-grid cols-3">
@@ -145,6 +177,9 @@ export function settingsView(ctx, { settings }) {
           </p>`
       )}
 
+      </div>
+
+      <div class="tab-panel" data-tab-panel="eposta">
       ${card(
         'E-posta (SMTP)',
         html`<div class="form-grid cols-3">
@@ -158,6 +193,9 @@ export function settingsView(ctx, { settings }) {
           </p>`
       )}
 
+      </div>
+
+      <div class="tab-panel" data-tab-panel="ileri">
       ${card(
         'SEO ve ölçümleme',
         html`<div class="form-grid cols-3">
@@ -173,6 +211,9 @@ export function settingsView(ctx, { settings }) {
           ${c('cookie_notice_active', 'Çerez bildirimini göster')} ${t('cookie_notice_text', 'Metin')}
         </div>`
       )}
+
+      </div>
+      </div>
 
       <div class="sticky-actions"><button class="btn" type="submit">Ayarları kaydet</button></div>
     </form>
@@ -194,7 +235,11 @@ export function settingsView(ctx, { settings }) {
 
 export function pageListView(ctx, { pages }) {
   return html`
-    ${pageTitle('Sayfalar', {
+    ${pageHelp(
+      'İade politikası, mesafeli satış sözleşmesi, gizlilik gibi bilgi sayfaları. Kurulumla gelen ' +
+        'metinler örnek taslaktır — yayına almadan önce kendi bilgilerinle güncellemelisin.'
+    )}
+    ${pageTitle('Bilgi Sayfaları', {
       sub: `${pages.length} kayıt`,
       actions: html`<a class="btn" href="/admin/sayfalar/yeni">+ Yeni sayfa</a>`,
     })}
@@ -365,7 +410,12 @@ export function customerDetailView(ctx, { customer, orders, addresses }) {
 export function shippingView(ctx, { methods }) {
   const { settings } = ctx;
   return html`
-    ${pageTitle('Kargo Yöntemleri', { sub: 'Ödeme adımında müşteriye sunulan seçenekler' })}
+    ${pageTitle('Kargo Seçenekleri', { sub: 'Ödeme adımında müşteriye sunulan teslimat seçenekleri' })}
+
+    ${pageHelp(
+      'Müşteri ödeme adımında bu seçeneklerden birini seçer. “Ücretsiz limiti” alanına yazdığın ' +
+        'tutarın üzerindeki sepetlerde o yöntemin kargo ücreti alınmaz; 0 yazarsan her zaman ücretlidir.'
+    )}
     ${card(
       '',
       html`<form method="post" action="/admin/kargo">
@@ -410,7 +460,13 @@ export function shippingView(ctx, { methods }) {
 
 export function emailQueueView(ctx, { emails }) {
   return html`
-    ${pageTitle('E-posta Kuyruğu', { sub: `${emails.length} kayıt` })}
+    ${pageTitle('Giden E-postalar', { sub: `${emails.length} kayıt` })}
+
+    ${pageHelp(
+      'Sipariş onayı, kargo bildirimi gibi otomatik e-postalar burada listelenir. Mağaza ' +
+        'Ayarları’nda SMTP bilgileri boşsa e-postalar gönderilmez, yalnızca kuyrukta görünür.',
+      { href: '/admin/ayarlar', label: 'SMTP ayarları' }
+    )}
     <div class="table-wrap">
       <table class="table">
         <thead><tr><th>Alıcı</th><th>Konu</th><th>Şablon</th><th>Durum</th><th>Tarih</th></tr></thead>

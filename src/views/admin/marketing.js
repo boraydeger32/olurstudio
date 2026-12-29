@@ -1,5 +1,5 @@
 import { html, price, formatDate } from '../../lib/html.js';
-import { pageTitle, card } from './shell.js';
+import { pageTitle, card, pageHelp, emptyState } from './shell.js';
 import { stars } from '../layout.js';
 
 /**
@@ -35,7 +35,11 @@ function toLocalInput(value) {
 export function couponListView(ctx, { coupons, status }) {
   const { settings } = ctx;
   return html`
-    ${pageTitle('Kuponlar', {
+    ${pageHelp(
+      'Kuponlar sepet sayfasındaki “indirim kodu” alanında kullanılır. Bir kuponu silmek yerine ' +
+        '“Aktif” kutusunu kaldırarak geçici olarak kapatabilirsin.'
+    )}
+    ${pageTitle('İndirim Kuponları', {
       sub: `${coupons.length} kayıt`,
       actions: html`<a class="btn" href="/admin/kuponlar/yeni">+ Yeni kupon</a>`,
     })}
@@ -166,7 +170,14 @@ export function reviewListView(ctx, { reviews, status }) {
     ['rejected', 'Reddedilen'],
   ];
   return html`
-    ${pageTitle('Yorumlar', { sub: `${reviews.length} kayıt` })}
+    ${pageTitle('Ürün Yorumları', { sub: `${reviews.length} kayıt` })}
+
+    ${pageHelp(
+      'Müşterilerin yazdığı yorumlar önce burada bekler; onayladıkların ürün sayfasında yayınlanır ' +
+        've ürünün puan ortalamasına katılır. Yorumların otomatik yayınlanmasını istersen ' +
+        'Mağaza Ayarları’ndan açabilirsin.',
+      { href: '/admin/ayarlar', label: 'Ayarlara git' }
+    )}
     <div class="toolbar">
       ${tabs.map(
         ([key, label]) => html`<a class="btn ${status === key ? '' : 'ghost'} sm" href="/admin/yorumlar${key ? `?status=${key}` : ''}">
@@ -223,6 +234,10 @@ export function reviewListView(ctx, { reviews, status }) {
 
 export function subscriberListView(ctx, { subscribers }) {
   return html`
+    ${pageHelp(
+      'Sitenin altındaki bülten formundan kaydolan e-posta adresleri. CSV olarak indirip ' +
+        'toplu e-posta aracına aktarabilirsin.'
+    )}
     ${pageTitle('Bülten Aboneleri', {
       sub: `${subscribers.length} kayıt`,
       actions: html`<a class="btn ghost" href="/admin/aboneler.csv">CSV indir</a>`,
@@ -256,17 +271,52 @@ export function subscriberListView(ctx, { subscribers }) {
 /* ana sayfa düzenleyici                                                    */
 /* ======================================================================== */
 
+/**
+ * Bölüm tipleri. `label` menülerde görünen sade ad, `about` ise bölümün
+ * sitede neye benzediğini bir cümleyle anlatır.
+ */
 const SECTION_TYPES = {
-  hero: 'Hero (kayan slayt)',
-  usp: 'Avantaj şeridi',
-  shelf: 'Ürün rafı',
-  tiles: 'Koleksiyon kutuları',
-  marquee: 'Kayan yazı',
-  editorial: 'Editoryal blok',
-  banner: 'Banner',
-  grid: 'Ürün ızgarası',
-  instagram: 'Instagram galerisi',
+  hero: {
+    label: 'Kapak görseli',
+    about: 'Sayfanın en üstünde tam ekran görsel; birden fazla görsel eklersen slayt gibi döner.',
+  },
+  usp: {
+    label: 'Avantaj şeridi',
+    about: 'Ücretsiz kargo, 14 gün iade, güvenli ödeme ve destek bilgilerini gösteren ince şerit.',
+  },
+  shelf: {
+    label: 'Ürün şeridi',
+    about: 'Yan yana dizilmiş, oklarla kaydırılan ürün listesi. Hangi ürünlerin geleceğini aşağıdan seçersin.',
+  },
+  tiles: {
+    label: 'Koleksiyon kutuları',
+    about: 'Yan yana büyük koleksiyon görselleri; üzerinde koleksiyonun adı yazar.',
+  },
+  marquee: {
+    label: 'Kayan yazı',
+    about: 'Soldan sağa akan tek satırlık slogan şeridi.',
+  },
+  editorial: {
+    label: 'Görsel + metin bloğu',
+    about: 'Bir yanda büyük görsel, diğer yanda başlık, açıklama ve düğme.',
+  },
+  banner: {
+    label: 'Geniş pankart',
+    about: 'Arka planı görsel olan, ortasında başlık ve düğme bulunan geniş şerit.',
+  },
+  grid: {
+    label: 'Ürün ızgarası',
+    about: 'Alt alta satırlar hâlinde ürün kartları (kaydırma yok, hepsi görünür).',
+  },
+  instagram: {
+    label: 'Instagram galerisi',
+    about: 'Kare görsellerden oluşan, Instagram hesabına bağlanan galeri.',
+  },
 };
+
+function sectionLabel(type) {
+  return SECTION_TYPES[type]?.label || type;
+}
 
 const SOURCE_LABELS = {
   featured: 'Öne çıkanlar',
@@ -362,37 +412,84 @@ function typeFields(section) {
 }
 
 export function homeSectionsView(ctx, { sections }) {
+  const active = sections.filter((x) => x.is_active).length;
+
   return html`
-    ${pageTitle('Ana Sayfa Düzeni', { sub: `${sections.length} bölüm` })}
+    ${pageTitle('Ana Sayfa Düzeni', {
+      sub: `${sections.length} bölüm · ${active} tanesi yayında`,
+      actions: html`<a class="btn ghost" href="/" target="_blank" rel="noopener">Ana sayfayı gör ↗</a>`,
+    })}
+
+    ${pageHelp(
+      'Ana sayfa, yukarıdan aşağıya sıralanmış bloklardan oluşur. Bir bloğu açıp içeriğini ' +
+        'değiştirebilir, “Yayında” kutusunu kaldırarak gizleyebilir ya da okları kullanarak ' +
+        'sırasını değiştirebilirsin. Değişiklikler “Tüm bölümleri kaydet” ile birlikte kaydedilir.'
+    )}
 
     <form method="post" action="/admin/anasayfa">
       <input type="hidden" name="_csrf" value="${ctx.csrf}" />
       ${sections.length
-        ? sections.map(
-            (section) => html`<div class="card section-card">
-              <div class="section-card-head">
-                <span class="badge">${SECTION_TYPES[section.type] || section.type}</span>
-                <button class="btn danger sm" type="submit" formaction="/admin/anasayfa/${section.id}/sil"
-                  formmethod="post" data-confirm="Bu bölüm silinsin mi?">Sil</button>
-              </div>
-              ${baseFields(section)}
-              ${typeFields(section)}
-            </div>`
-          )
-        : html`<div class="empty-state">Henüz bölüm eklenmedi.</div>`}
+        ? html`<div class="section-list">
+            ${sections.map((section, index) => {
+              const meta = SECTION_TYPES[section.type] || {};
+              const summary = section.title || meta.label || section.type;
+              return html`
+                <details class="section-card" ${index === 0 ? 'open' : ''}>
+                  <summary class="section-summary">
+                    <span class="section-order">${index + 1}</span>
+                    <span class="section-ident">
+                      <strong>${summary}</strong>
+                      <span class="muted">${meta.label || section.type}</span>
+                    </span>
+                    <span class="badge ${section.is_active ? 'on' : 'off'}">
+                      ${section.is_active ? 'Yayında' : 'Gizli'}
+                    </span>
+                    <span class="section-toggle" aria-hidden="true">Düzenle</span>
+                  </summary>
+
+                  <div class="section-body">
+                    ${meta.about ? html`<p class="section-about">${meta.about}</p>` : ''}
+                    ${baseFields(section)}
+                    ${typeFields(section)}
+                    <div class="section-actions">
+                      <button class="btn ghost sm" type="submit" formaction="/admin/anasayfa/${section.id}/tasi?yon=yukari"
+                        formmethod="post" ${index === 0 ? 'disabled' : ''}>↑ Yukarı taşı</button>
+                      <button class="btn ghost sm" type="submit" formaction="/admin/anasayfa/${section.id}/tasi?yon=asagi"
+                        formmethod="post" ${index === sections.length - 1 ? 'disabled' : ''}>↓ Aşağı taşı</button>
+                      <span class="spacer"></span>
+                      <button class="btn danger sm" type="submit" formaction="/admin/anasayfa/${section.id}/sil"
+                        formmethod="post" data-confirm="Bu bölüm silinsin mi?">Bölümü sil</button>
+                    </div>
+                  </div>
+                </details>
+              `;
+            })}
+          </div>`
+        : emptyState(
+            'Ana sayfa boş',
+            'Aşağıdan bir blok ekleyerek ana sayfanı kurmaya başla. En çok kullanılan sıralama: kapak görseli → avantaj şeridi → ürün şeridi → koleksiyon kutuları.'
+          )}
       <div class="sticky-actions"><button class="btn" type="submit">Tüm bölümleri kaydet</button></div>
     </form>
 
     ${card(
-      'Yeni bölüm ekle',
+      'Yeni blok ekle',
       html`<form method="post" action="/admin/anasayfa/yeni" class="form-grid cols-3" style="align-items:end">
-        <input type="hidden" name="_csrf" value="${ctx.csrf}" />
-        <label class="field"><span>Bölüm tipi</span>
-          <select name="type">
-            ${Object.entries(SECTION_TYPES).map(([key, label]) => html`<option value="${key}">${label}</option>`)}
-          </select></label>
-        <div><button class="btn ghost" type="submit">Bölüm ekle</button></div>
-      </form>`
+          <input type="hidden" name="_csrf" value="${ctx.csrf}" />
+          <label class="field"><span>Blok tipi</span>
+            <select name="type">
+              ${Object.entries(SECTION_TYPES).map(
+                ([key, meta]) => html`<option value="${key}">${meta.label}</option>`
+              )}
+            </select>
+            <span class="hint">Yeni blok listenin en altına eklenir; sonra yukarı taşıyabilirsin.</span></label>
+          <div><button class="btn ghost" type="submit">Blok ekle</button></div>
+        </form>
+        <div class="section-legend">
+          ${Object.entries(SECTION_TYPES).map(
+            ([key, meta]) => html`<div><strong>${meta.label}</strong><span>${meta.about}</span></div>`
+          )}
+        </div>`
     )}
   `;
 }

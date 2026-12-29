@@ -88,24 +88,34 @@ bülten aboneliği, sitemap/robots/RSS/ürün akışı, PWA manifesti, atlama ba
 
 ## Yönetim paneli
 
+Menü, işin akışına göre gruplanmıştır: **Satış** (siparişler, müşteriler, kuponlar) ·
+**Ürünler** (ürünler, koleksiyonlar, stok, yorumlar) · **Site İçeriği** (ana sayfa, bilgi
+sayfaları, görseller, bülten) · **Kurulum** (ayarlar, kargo, e-posta, yardım).
+
+Karmaşık ekranların üstünde o sayfanın ne işe yaradığını anlatan bir bilgi şeridi, listelerin
+boş hâlinde ise ne yapılması gerektiğini söyleyen yönlendirmeler vardır. **Yardım** bölümü,
+"yeni ürün nasıl eklenir", "gelen sipariş nasıl işlenir", "ana sayfa nasıl değiştirilir" gibi
+sık yapılan işleri adım adım anlatır.
+
 | Bölüm | İçerik |
 |---|---|
-| **Genel Bakış** | 8 KPI kartı, saf SVG satış grafiği (7/30/90 gün), sipariş durumu dağılımı, en çok satanlar, son siparişler, stok uyarıları |
+| **Genel Bakış** | Yeni mağazalar için **yayına hazırlık listesi** (7 adım, ilerleme çubuğu), 8 KPI kartı, saf SVG satış grafiği (7/30/90 gün), sipariş durumu dağılımı, en çok satanlar, son siparişler, stok uyarıları |
 | **Siparişler** | Arama/durum/ödeme/tarih filtreleri, sayfalama, toplu durum değiştirme, CSV dışa aktarma |
 | **Sipariş detayı** | Kalemler, tutarlar, müşteri ve adres kartları, durum + kargo takip güncelleme, zaman çizelgesi, iç notlar, ödeme kayıtları, yazdırılabilir fatura/irsaliye (KDV ayrıştırmalı) |
 | **Ürünler** | Sekmeli form (Genel / Fiyat & Stok / Görseller / SEO / Ayarlar), varyant matrisi, sürükle-bırak görsel sıralama, medya kütüphanesinden seçim, Google SEO önizlemesi, kâr marjı, kopyalama, toplu işlemler |
 | **Koleksiyonlar** | Kapak ve banner görseli, SEO alanları, ana sayfada gösterme |
-| **Stok** | Tüm varyantlar tek tabloda, toplu güncelleme, hareket geçmişi |
-| **Kuponlar** | Yüzde / sabit tutar / ücretsiz kargo, minimum sepet, tarih aralığı, kullanım ve kişi başı limit, kullanım istatistiği |
-| **Yorumlar** | Onay bekleyenler, onayla/reddet/sil (puan ortalaması otomatik güncellenir) |
+| **Stok Takibi** | Tüm bedenler tek tabloda, toplu güncelleme, stok hareket geçmişi |
+| **İndirim Kuponları** | Yüzde / sabit tutar / ücretsiz kargo, minimum sepet, tarih aralığı, kullanım ve kişi başı limit, kullanım istatistiği |
+| **Ürün Yorumları** | Onay bekleyenler, onayla/reddet/sil (puan ortalaması otomatik güncellenir) |
 | **Müşteriler** | Liste + detay (sipariş geçmişi, adresler, iç not, bülten izni), CSV |
 | **Bülten** | Aboneler, CSV indirme |
-| **Medya** | Çoklu yükleme, ızgara görünümü, URL kopyalama, silme |
-| **Ana Sayfa** | Bölüm düzenleyici: hero slaytları, USP, ürün şeritleri, koleksiyon kutuları, editoryal bloklar, banner, kayan yazı, Instagram ızgarası |
-| **Sayfalar** | Yasal/bilgi sayfaları, SEO alanları, alt menüde gösterme |
-| **Kargo** | Kargo yöntemleri, ücret, ücretsiz limit, tahmini süre |
-| **Ayarlar** | Marka, duyuru çubuğu, ticaret kuralları, ürün metinleri, iletişim/kurumsal, banka, ödeme sağlayıcı, SMTP, SEO/ölçümleme, çerez bildirimi, yönetici parolası |
-| **E-posta kuyruğu** | Gönderilen/bekleyen/başarısız e-postalar |
+| **Görsel Kitaplığı** | Çoklu yükleme, ızgara görünümü, adres kopyalama, silme |
+| **Ana Sayfa Düzeni** | Katlanabilir blok listesi: kapak görseli, avantaj şeridi, ürün şeritleri, koleksiyon kutuları, görsel+metin blokları, pankart, kayan yazı, Instagram ızgarası. Her bloğun ne olduğu yanında yazar; yukarı/aşağı taşınabilir |
+| **Bilgi Sayfaları** | Yasal/bilgi sayfaları, SEO alanları, alt menüde gösterme |
+| **Kargo Seçenekleri** | Kargo yöntemleri, ücret, ücretsiz limit, tahmini süre |
+| **Mağaza Ayarları** | 7 sekmeye bölünmüş tek ekran: marka ve logo, ticaret kuralları, site metinleri, iletişim/kurumsal, ödeme sağlayıcı, SMTP, arama motoru ve çerez; ayrıca yönetici parolası |
+| **Giden E-postalar** | Gönderilen/bekleyen/başarısız e-postalar |
+| **Yardım** | Panel içi rehber: bölüm sözlüğü ve sık yapılan işlerin adım adım anlatımı |
 
 Sipariş durumları: Ödeme Bekliyor · Ödendi · Hazırlanıyor · Kargoda · Teslim Edildi · İptal · İade.
 İptal ve iade durumunda stok otomatik geri yüklenir ve stok hareketi kaydedilir.
@@ -211,7 +221,7 @@ için yeni bir parça dosyası oluşturmanız yeterlidir, HTML'e dokunmanız ger
 6. **HTTPS.** Üretimde bir ters vekil (Nginx/Caddy) arkasında TLS ile yayınlayın ve
    `src/lib/http.js` içindeki çerezlerde `secure: true` kullanın.
 7. **Yedekleme.** `data/app.db` ve `public/uploads/` klasörünü düzenli yedekleyin.
-8. **Doğrulama.** Yayın öncesi `npm test` ile 49 kontrolün tamamının geçtiğini görün.
+8. **Doğrulama.** Yayın öncesi `npm test` ile 51 kontrolün tamamının geçtiğini görün.
 
 ## Sınırlar
 

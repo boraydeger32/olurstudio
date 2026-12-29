@@ -1,5 +1,5 @@
 import { html, price, money, formatDate } from '../../lib/html.js';
-import { pageTitle, card, icons } from './shell.js';
+import { pageTitle, card, icons, emptyState, pageHelp } from './shell.js';
 import { ORDER_STATUSES } from '../../models.js';
 
 /* ======================================================================== */
@@ -116,7 +116,9 @@ function daysTabs(active, buildUrl) {
 function statusBars(rows, settings) {
   const total = rows.reduce((sum, r) => sum + r.n, 0) || 1;
   const sorted = [...rows].sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status));
-  if (!sorted.length) return html`<div class="empty-state">Henüz sipariş yok.</div>`;
+  if (!sorted.length) {
+    return emptyState('Sipariş durumu burada görünür', 'İlk sipariş geldiğinde hangi aşamada kaç sipariş olduğunu buradan takip edersin.');
+  }
   return html`
     <div class="status-bars">
       ${sorted.map(
@@ -141,19 +143,55 @@ function statusBars(rows, settings) {
 /* genel bakış                                                              */
 /* ======================================================================== */
 
-export function overviewView(ctx, { kpis, series, days, statusRows, products, recentOrders, lowStock }) {
+/** Yayına hazırlık listesi — tüm adımlar tamamlanınca kendini gizler. */
+function setupCard(setup) {
+  if (!setup || setup.done >= setup.total) return html``;
+  const percent = Math.round((setup.done / setup.total) * 100);
+  return html`
+    <section class="setup">
+      <div class="setup-head">
+        <div>
+          <h2>Mağazanı yayına hazırla</h2>
+          <p>
+            Aşağıdaki adımları tamamladığında mağazan satışa hazır olur. Her satıra tıklayarak
+            ilgili ekrana gidebilirsin.
+          </p>
+        </div>
+        <div class="setup-progress">
+          <span>${setup.done}/${setup.total} tamam</span>
+          <span class="setup-bar"><span style="width:${percent}%"></span></span>
+        </div>
+      </div>
+      <div class="setup-list">
+        ${setup.steps.map(
+          (step) => html`
+            <a class="setup-item ${step.done ? 'done' : ''}" href="${step.href}">
+              <span class="setup-check" aria-hidden="true">✓</span>
+              <span class="setup-text"><strong>${step.title}</strong><span>${step.text}</span></span>
+              <span class="muted">${step.done ? '' : 'Git →'}</span>
+            </a>
+          `
+        )}
+      </div>
+    </section>
+  `;
+}
+
+export function overviewView(ctx, { setup, kpis, series, days, statusRows, products, recentOrders, lowStock }) {
   const { settings } = ctx;
   const suffix = settings.currency_suffix;
 
   return html`
     ${pageTitle('Genel Bakış', {
-      sub: `${settings.site_domain} · mağaza özeti`,
+      sub: `${settings.site_domain} — mağazanın bugünkü durumu`,
       actions: html`
         <a class="btn ghost" href="/admin/urunler/yeni">${icons.plus} Yeni ürün</a>
         <a class="btn ghost" href="/admin/siparisler">${icons.box} Siparişler</a>
         <a class="btn" href="/admin/ayarlar">${icons.settings} Ayarlar</a>
       `,
     })}
+
+    ${setupCard(setup)}
 
     <div class="stats">
       <div class="stat">
@@ -192,7 +230,7 @@ export function overviewView(ctx, { kpis, series, days, statusRows, products, re
         <div class="delta"><a href="/admin/aboneler">Listeyi gör →</a></div>
       </div>
       <div class="stat">
-        <div class="label">Tükenen Varyant</div>
+        <div class="label">Stoğu Biten Beden</div>
         <div class="value">${kpis.outOfStock}</div>
         <div class="delta"><a href="/admin/stok?low=1">Stoğa bak →</a></div>
       </div>
@@ -242,7 +280,7 @@ export function overviewView(ctx, { kpis, series, days, statusRows, products, re
                   </table>
                 </div>
               `
-            : html`<div class="empty-state">Henüz sipariş yok.</div>`
+            : emptyState('Henüz sipariş yok', 'Mağazandan gelen siparişler buraya düşer. Akışı denemek için kendine bir test siparişi verebilirsin.', { href: '/', label: 'Mağazayı aç' })
         )}
 
         ${card(
@@ -275,7 +313,7 @@ export function overviewView(ctx, { kpis, series, days, statusRows, products, re
                   </table>
                 </div>
               `
-            : html`<div class="empty-state">Son 90 günde satış yok.</div>`
+            : emptyState('Son 90 günde satış yok', 'Satış yapmaya başladığında en çok satan ürünlerin sıralaması burada çıkar.')
         )}
       </div>
 
@@ -304,7 +342,7 @@ export function overviewView(ctx, { kpis, series, days, statusRows, products, re
                   </tbody>
                 </table>
               `
-            : html`<div class="empty-state">Stoklar iyi durumda.</div>`
+            : emptyState('Stoklar iyi durumda', 'Bir bedenin stoğu azaldığında burada uyarı görürsün.')
         )}
       </div>
     </div>
@@ -320,7 +358,7 @@ export function reportView(ctx, { from, to, kpis, series, statusRows, products, 
   const suffix = settings.currency_suffix;
 
   return html`
-    ${pageTitle('Satış Raporu', { sub: 'Tarih aralığına göre detaylı ciro ve ürün analizi' })}
+    ${pageTitle('Satış Raporu', { sub: 'Seçtiğin tarih aralığındaki ciro, sipariş ve ürün dökümü' })}
 
     ${card(
       '',
@@ -436,7 +474,13 @@ function isoDaysAgo(n) {
 
 export function stockView(ctx, { variants, search, onlyLow, threshold }) {
   return html`
-    ${pageTitle('Stok Yönetimi', { sub: `${variants.length} varyant · düşük stok eşiği ${threshold} adet` })}
+    ${pageTitle('Stok Takibi', { sub: `${variants.length} beden kaydı · uyarı eşiği ${threshold} adet` })}
+
+    ${pageHelp(
+      'Her ürünün her bedeni ayrı bir stok satırıdır. “Yeni stok” sütununa güncel adedi yazıp ' +
+        'sayfanın altından kaydet; sistem farkı hesaplayıp stok hareketi olarak kaydeder. ' +
+        'Sipariş geldiğinde stok otomatik düşer, sipariş iptal edilirse geri yüklenir.'
+    )}
 
     <form class="toolbar" method="get" action="/admin/stok">
       <input type="search" name="q" value="${search}" placeholder="Ürün, renk veya SKU ara…" />

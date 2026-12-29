@@ -331,4 +331,25 @@ export function registerAdminMarketingRoutes(router) {
     ctx.session.flash('Bölüm silindi.');
     redirect(ctx.res, '/admin/anasayfa');
   });
+
+  /** Bölümü bir sıra yukarı/aşağı taşır (komşu bölümle sıra numarasını takas eder). */
+  router.post('/admin/anasayfa/:id/tasi', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    if (!ctx.verifyCsrf()) return;
+
+    const id = Number(ctx.params.id);
+    const up = str(ctx.query.get('yon')) !== 'asagi';
+    const rows = db.prepare('SELECT id FROM home_sections ORDER BY position, id').all();
+    const index = rows.findIndex((r) => r.id === id);
+    const target = index + (up ? -1 : 1);
+
+    if (index >= 0 && target >= 0 && target < rows.length) {
+      const order = [...rows];
+      [order[index], order[target]] = [order[target], order[index]];
+      const update = db.prepare('UPDATE home_sections SET position = ? WHERE id = ?');
+      order.forEach((row, i) => update.run(i, row.id));
+      ctx.session.flash('Bölüm sırası güncellendi.');
+    }
+    redirect(ctx.res, '/admin/anasayfa');
+  });
 }

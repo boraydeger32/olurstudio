@@ -22,6 +22,67 @@ function isoDay(date) {
   return date.toISOString().slice(0, 10);
 }
 
+/**
+ * Mağazayı yayına hazırlamak için yapılması gerekenler.
+ * Her adım kendi kontrolünü yapar; hepsi tamamlanınca liste gizlenir.
+ */
+function setupSteps(settings) {
+  const count = (sql) => db.prepare(sql).get().n;
+
+  const realPhotos = count(
+    "SELECT COUNT(*) AS n FROM product_images WHERE url NOT LIKE '/img/products/%' AND url NOT LIKE '%placeholder%'"
+  );
+
+  const steps = [
+    {
+      done: Boolean(settings.site_url) && !settings.site_url.includes('localhost'),
+      title: 'Mağaza bilgilerini doldur',
+      text: 'Site adı, alan adı, iletişim bilgileri ve ticari unvan.',
+      href: '/admin/ayarlar',
+    },
+    {
+      done: count('SELECT COUNT(*) AS n FROM products WHERE is_active = 1') > 0,
+      title: 'İlk ürününü ekle',
+      text: 'Ad, fiyat, bedenler ve stok girerek ürünü yayına al.',
+      href: '/admin/urunler/yeni',
+    },
+    {
+      done: realPhotos > 0,
+      title: 'Kendi ürün fotoğraflarını yükle',
+      text: 'Kurulumla gelen örnek görseller yer tutucudur; kendi çekimlerinle değiştir.',
+      href: '/admin/medya',
+    },
+    {
+      done: count('SELECT COUNT(*) AS n FROM shipping_methods WHERE is_active = 1') > 0,
+      title: 'Kargo ücretini ayarla',
+      text: 'Kargo seçeneklerini, ücretini ve ücretsiz kargo limitini belirle.',
+      href: '/admin/kargo',
+    },
+    {
+      done:
+        Boolean(settings.iyzico_api_key || settings.paytr_merchant_id) ||
+        (Boolean(settings.bank_iban) && !settings.bank_iban.includes('0000 0000')),
+      title: 'Ödeme yöntemini bağla',
+      text: 'Kart için iyzico/PayTR anahtarlarını gir ya da havale için IBAN’ını yaz.',
+      href: '/admin/ayarlar',
+    },
+    {
+      done: Boolean(settings.company_tax_no) && settings.company_tax_no !== '0000000000',
+      title: 'Yasal metinleri güncelle',
+      text: 'Mesafeli satış, gizlilik ve iade metinleri örnek taslaktır; kendi bilgilerini yaz.',
+      href: '/admin/sayfalar',
+    },
+    {
+      done: count('SELECT COUNT(*) AS n FROM orders') > 0,
+      title: 'Test siparişi ver',
+      text: 'Mağazadan kendine bir sipariş oluşturup akışın baştan sona çalıştığını gör.',
+      href: '/',
+    },
+  ];
+
+  return { steps, done: steps.filter((s) => s.done).length, total: steps.length };
+}
+
 function parseDateParam(value, fallback) {
   return /^\d{4}-\d{2}-\d{2}$/.test(value || '') ? value : fallback;
 }
@@ -125,6 +186,7 @@ export function registerAdminDashboardRoutes(router) {
     if (!ctx.requireAdmin()) return;
     const days = RANGE_DAYS.includes(Number(ctx.query.get('days'))) ? Number(ctx.query.get('days')) : 30;
 
+    const setup = setupSteps(ctx.settings);
     const kpis = dashboardKpis();
     const series = salesSeries(days);
     const statusRows = statusBreakdown();
@@ -139,7 +201,7 @@ export function registerAdminDashboardRoutes(router) {
         title: 'Genel Bakış',
         active: 'dashboard',
         badges: adminBadges(),
-        body: overviewView(ctx, { kpis, series, days, statusRows, products, recentOrders, lowStock }),
+        body: overviewView(ctx, { setup, kpis, series, days, statusRows, products, recentOrders, lowStock }),
       })
     );
   });

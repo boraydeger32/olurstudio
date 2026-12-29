@@ -5,6 +5,7 @@ import { saveUpload } from '../../lib/uploads.js';
 import { sendHtml, redirect, str, num, bool } from '../../lib/http.js';
 import { slugify } from '../../lib/html.js';
 import { adminPage } from '../../views/admin/shell.js';
+import { helpView } from '../../views/admin/help.js';
 import {
   settingsView,
   pageListView,
@@ -343,11 +344,21 @@ export function registerAdminSettingsRoutes(router) {
       ctx.res,
       adminPage({
         ctx,
-        title: 'E-posta Kuyruğu',
-        active: 'settings',
+        title: 'Giden E-postalar',
+        active: 'email',
         badges: adminBadges(),
         body: emailQueueView(ctx, { emails }),
       })
+    );
+  });
+
+  /* -------------------------------- yardım ------------------------------ */
+
+  router.get('/admin/yardim', (ctx) => {
+    if (!ctx.requireAdmin()) return;
+    sendHtml(
+      ctx.res,
+      adminPage({ ctx, title: 'Yardım', active: 'help', badges: adminBadges(), body: helpView(ctx) })
     );
   });
 }
