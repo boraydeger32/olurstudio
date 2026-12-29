@@ -133,6 +133,12 @@ function transform(html) {
   // arama motorları statik kopyayı indekslemesin (asıl site ayrı yayınlanacak)
   out = out.replace('</head>', '<meta name="robots" content="noindex, nofollow">\n</head>');
 
+  // Oturuma bağlı CSRF jetonlarını temizle: statik kopyada form gönderimi zaten
+  // kapalı, jetonun işlevi yok. Çıkarılmazsa her dışa aktarmada tüm sayfalar
+  // "değişmiş" görünür ve kullanılmış bir oturum jetonu depoya yazılır.
+  out = out.replace(/<meta name="csrf-token" content="[^"]*">\s*/g, '');
+  out = out.replace(/<input type="hidden" name="_csrf" value="[^"]*"\s*\/?>\s*/g, '');
+
   // tanıtım uyarısı
   out = out.replace('</body>', `${DEMO_NOTICE}\n</body>`);
   return out;
